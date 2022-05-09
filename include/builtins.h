@@ -1,0 +1,24 @@
+/*
+** EPITECH PROJECT, 2022
+** minishell
+** File description:
+** builtins
+*/
+
+#pragma once
+
+struct process;
+typedef int (builtin_func)(struct process *process);
+
+builtin_func builtin_cd;
+builtin_func builtin_clear;
+builtin_func builtin_env;
+builtin_func builtin_setenv;
+builtin_func builtin_unsetenv;
+builtin_func builtin_exit;
+builtin_func builtin_exec;
+
+struct builtin {
+    char *name;
+    builtin_func *func;
+};

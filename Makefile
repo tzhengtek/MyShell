@@ -1,0 +1,77 @@
+##
+## EPITECH PROJECT, 2021
+## Makefile
+## File description:
+## Make nice stuff
+##
+
+SRC_ALL		=	lex/replacements env path my_perror \
+				builtins/cd builtins/env	\
+				lex/dynarray lex/lex		\
+				lex/get_args_from_tokens
+
+SRC_NT		=	main exec print_status \
+				builtins/exit builtins/clear	\
+				lex/parse pipe fd
+
+SRC_TEST	=	test_replacements	\
+				test_my_perror		\
+				test_path			\
+				test_env			\
+				test_builtin_env	\
+				test_cd				\
+				test_lex			\
+
+SRC_EXEC	=	$(SRC_ALL) $(SRC_NT)
+
+OBJ_EXEC	=	$(SRC_EXEC:%=obj/%.o)
+OBJ_TEST	=	$(SRC_TEST:%=obj/tests/%.o) $(SRC_ALL:%=obj/%.g.o)
+
+CFLAGS		=
+CPPFLAGS	=	-iquote include -Wall -Wextra
+
+LIBMY		=	lib/libmy.a
+
+EXEC		=	42sh
+
+TEST		=	unit_tests
+
+all:	$(EXEC)
+
+tests_run:	clean_cov $(TEST)
+	./$(TEST)
+
+obj/%.o:	sources/%.c
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $<
+
+obj/%.g.o:	sources/%.c
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) $(CPPFLAGS) --coverage -c -o $@ $<
+
+obj/tests/%.o:	tests/%.c
+	@mkdir -p $(@D)
+	 $(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $<
+
+$(EXEC):	$(LIBMY) $(OBJ_EXEC)
+	gcc -o $(EXEC) $(OBJ_EXEC) -Llib -lmy
+
+$(TEST):	$(LIBMY) $(OBJ_TEST)
+	gcc -o $(TEST) $(OBJ_TEST) -Llib -lmy -lcriterion --coverage
+
+$(LIBMY):
+	$(MAKE) -C lib/my
+
+clean_cov:
+	find . \( -name "#*#" -or -name "*~" -or -name "*.gcda"  \) -delete
+
+clean:	clean_cov
+	find . -name "*.gcno" -delete
+	rm -f $(OBJ_EXEC) $(OBJ_TEST)
+
+fclean: clean
+	rm -f $(EXEC) $(TEST)
+
+re:	fclean all
+
+.PHONY: all tests_run clean_cov clean fclean re

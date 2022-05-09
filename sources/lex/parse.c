@@ -1,0 +1,68 @@
+/*
+** EPITECH PROJECT, 2022
+** minishell2
+** File description:
+** parse lexed tokens
+*/
+
+#include "lex.h"
+#include "my.h"
+#include "mysh.h"
+
+#include <stdlib.h>
+#include <unistd.h>
+
+int find_inst_end(struct lex_token *tokens)
+{
+    int i = 0;
+
+    while (!(tokens[i].word == NULL || tokens[i].type == TOKEN_SINOP))
+        i++;
+    return i;
+}
+
+int init_process(struct lex_token *tokens, struct process *out, bool piped)
+{
+    int end = find_inst_end(tokens);
+
+    out->stdin = redirect_stdin(tokens, end);
+    out->stdout = redirect_stdout(tokens, end);
+    out->background = tokens[end].word != NULL && tokens[end].word[0] == '|';
+    if (out->stdout == FD_ERR || out->stdin == FD_ERR)
+        return 1;
+    if (out->stdout != FD_NONE && out->background)
+        return my_puterr(ERR_AMB_OUT), 1;
+    if (out->stdin != FD_NONE && piped)
+        return my_puterr(ERR_AMB_IN), 1;
+    if (end == 0 && (out->background || piped))
+        return my_puterr(ERR_NULL_CMD), 1;
+    if (out->background) {
+        if (pipe(out->pipe))
+            return -1;
+        out->stdout = move_fd_with_copy(out->pipe[1], 1);
+    }
+    out->words = get_args_from_tokens(tokens, end);
+    return 0;
+}
+
+void parse_exec_tokens(struct lex_token *tokens, int *laststatus,
+    int stdin_restore)
+{
+    int end = find_inst_end(tokens);
+    int next_stdin = -1;
+    struct process process;
+
+    if (init_process(tokens, &process, stdin_restore >= 0)) {
+        *laststatus = 1;
+        return restore_redirected(process.stdout, process.stdin);
+    }
+    exec(&process, laststatus);
+    free(process.words);
+    restore_redirected(process.stdout, process.stdin);
+    if (process.background)
+        next_stdin = move_fd_with_copy(process.pipe[0], 0);
+    if (tokens[end].word != NULL)
+        parse_exec_tokens(tokens + end + 1, laststatus, next_stdin);
+    if (process.background)
+        move_fd(next_stdin, 0);
+}

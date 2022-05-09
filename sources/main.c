@@ -1,0 +1,49 @@
+/*
+** EPITECH PROJECT, 2022
+** minishell
+** File description:
+** main
+*/
+
+#include "my.h"
+#include "mysh.h"
+#include "lex.h"
+
+#include <signal.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <stdio.h>
+
+bool mainloop(int *laststatus)
+{
+    char *line = NULL;
+    size_t linesize = 0;
+    bool ret;
+    struct lex_token *tokens;
+
+    if (isatty(0))
+        my_putstr("$> ");
+    ret = getline(&line, &linesize, stdin) != -1;
+    if (ret) {
+        tokens = lex_line(line);
+        handle_replacements(tokens);
+        parse_exec_tokens(tokens, laststatus, -1);
+        for (int i = 0; tokens[i].word; i++)
+            free(tokens[i].word);
+        free(tokens);
+    }
+    free(line);
+    return ret;
+}
+
+int main(void)
+{
+    int laststatus = 0;
+
+    signal(SIGINT, SIG_IGN);
+    signal(SIGQUIT, SIG_IGN);
+    while (mainloop(&laststatus));
+    if (isatty(0))
+        my_putstr("exit\n");
+    return laststatus;
+}

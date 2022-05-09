@@ -1,0 +1,8 @@
+/unit_tests
+/42sh
+/raise
+*.a
+*.o
+*.gcda
+*.gcno
+vgcore.*
