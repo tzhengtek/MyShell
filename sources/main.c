@@ -26,7 +26,7 @@ bool mainloop(int *laststatus)
     ret = getline(&line, &linesize, stdin) != -1;
     if (ret) {
         tokens = lex_line(line);
-        handle_replacements(tokens);
+        handle_replacements(tokens, laststatus);
         parse_exec_tokens(tokens, laststatus, -1);
         for (int i = 0; tokens[i].word; i++)
             free(tokens[i].word);

@@ -28,7 +28,9 @@ enum lex_token_type {
     /// Terminates a single argv
     TOKEN_SINOP,
     /// A handled redirect word
-    TOKEN_WORD_IGN
+    TOKEN_WORD_IGN,
+    /// Current word is a variable
+    TOKEN_VAR,
 };
 
 struct lex_status {
@@ -69,7 +71,7 @@ int redirect_stdout(struct lex_token *tokens, int end);
 int redirect_stdin(struct lex_token *tokens, int end);
 void restore_redirected(int stdout, int stdin);
 
-void handle_replacements(struct lex_token *tokens);
+void handle_replacements(struct lex_token *tokens, int *laststatus);
 
 char **get_args_from_tokens(struct lex_token *tokens, int end);
 void parse_exec_tokens(struct lex_token *tokens, int *laststatus,

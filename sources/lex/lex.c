@@ -36,7 +36,27 @@ bool valid_in_curr_word(struct lex_status *status)
                 && c == status->line[status->offset - 1]);
     if (status->currtype == TOKEN_SINOP)
         return false;
+    if (status->currtype == TOKEN_VAR)
+        return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+        (c >= '0' && c <= '9') || c == '_' || c == '?' || c == '#' || c == '@';
     return true;
+}
+
+static void find_token_type(struct lex_status *status, char c)
+{
+    if (c == '>' || c == '<') {
+        if (status->currtype != TOKEN_REDIRECT)
+            commit_word(status);
+        status->currtype = TOKEN_REDIRECT;
+    }
+    if (c == '|' || c == ';') {
+        commit_word(status);
+        status->currtype = TOKEN_SINOP;
+    }
+    if (c == '$') {
+        commit_word(status);
+        status->currtype = TOKEN_VAR;
+    }
 }
 
 void handle_char(struct lex_status *status)
@@ -50,15 +70,7 @@ void handle_char(struct lex_status *status)
     }
     if (!valid_in_curr_word(status))
         commit_word(status);
-    if (c == '>' || c == '<') {
-        if (status->currtype != TOKEN_REDIRECT)
-            commit_word(status);
-        status->currtype = TOKEN_REDIRECT;
-    }
-    if (c == '|' || c == ';') {
-        commit_word(status);
-        status->currtype = TOKEN_SINOP;
-    }
+    find_token_type(status, c);
     if (status->currtype == TOKEN_START)
         status->currtype = TOKEN_WORD;
 }
@@ -80,11 +92,4 @@ struct lex_token *lex_line(char *line)
     commit_word(&status);
     dynarray_append(&result, (struct lex_token) { NULL, 0 });
     return result.array;
-}
-
-void debug_print_tokens(struct lex_token *list)
-{
-    for (int i = 0; list[i].word; i++) {
-        my_printf("[%d] %s\n", list[i].type, list[i].word);
-    }
 }
