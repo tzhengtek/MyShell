@@ -18,8 +18,8 @@ static int handle_variable_replacements(char **arg, int *laststatus)
     char *tmp;
 
     if (arg[0][1] == '?') {
-        result = malloc(sizeof(char) * 4);
-        sprintf(result, "%d", *laststatus);
+        result = malloc(sizeof(char[4]));
+        sprintf(result, "%u", *laststatus & 0xff);
         free(*arg);
         *arg = result;
     } else if ((result = my_getenv(arg[0] + 1))) {
