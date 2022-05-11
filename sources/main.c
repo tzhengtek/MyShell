@@ -14,6 +14,13 @@
 #include <unistd.h>
 #include <stdio.h>
 
+static void free_tokens(struct lex_token *tokens)
+{
+    for (int i = 0; tokens[i].word; i++)
+        free(tokens[i].word);
+    free(tokens);
+}
+
 bool mainloop(int *laststatus)
 {
     char *line = NULL;
@@ -26,11 +33,13 @@ bool mainloop(int *laststatus)
     ret = getline(&line, &linesize, stdin) != -1;
     if (ret) {
         tokens = lex_line(line);
-        handle_replacements(tokens, laststatus);
+        if (handle_replacements(tokens, laststatus)) {
+            free(line);
+            free_tokens(tokens);
+            return ret;
+        }
         parse_exec_tokens(tokens, laststatus, -1);
-        for (int i = 0; tokens[i].word; i++)
-            free(tokens[i].word);
-        free(tokens);
+        free_tokens(tokens);
     }
     free(line);
     return ret;

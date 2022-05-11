@@ -71,7 +71,7 @@ int redirect_stdout(struct lex_token *tokens, int end);
 int redirect_stdin(struct lex_token *tokens, int end);
 void restore_redirected(int stdout, int stdin);
 
-void handle_replacements(struct lex_token *tokens, int *laststatus);
+int handle_replacements(struct lex_token *tokens, int *laststatus);
 
 char **get_args_from_tokens(struct lex_token *tokens, int end);
 void parse_exec_tokens(struct lex_token *tokens, int *laststatus,

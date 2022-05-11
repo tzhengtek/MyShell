@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-static void handle_variable_replacements(char **arg, int *laststatus)
+static int handle_variable_replacements(char **arg, int *laststatus)
 {
     char *result;
     char *tmp;
@@ -26,13 +26,17 @@ static void handle_variable_replacements(char **arg, int *laststatus)
         tmp = my_strdup(result + 1);
         free(*arg);
         *arg = tmp;
+    } else {
+        dprintf(2, "%s: Undefined variable.\n", arg[0] + 1);
+        *laststatus = 1;
+        return 1;
     }
+    return 0;
 }
 
 static void handle_replacement(char **arg)
 {
     char *result;
-    char *tmp;
 
     if (arg[0][0] == '~' && (result = my_getenv("HOME="))) {
         result = my_concat(2, result, *arg + 1);
@@ -41,14 +45,16 @@ static void handle_replacement(char **arg)
     }
 }
 
-void handle_replacements(struct lex_token *tokens, int *laststatus)
+int handle_replacements(struct lex_token *tokens, int *laststatus)
 {
     for (int i = 0; tokens[i].word; i++) {
         if (tokens[i].type == TOKEN_WORD)
             handle_replacement(&tokens[i].word);
         if (tokens[i].type == TOKEN_VAR) {
-            handle_variable_replacements(&tokens[i].word, laststatus);
+            if (handle_variable_replacements(&tokens[i].word, laststatus))
+                return 1;
             tokens[i].type = TOKEN_WORD;
         }
     }
+    return 0;
 }
