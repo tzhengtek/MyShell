@@ -8,7 +8,8 @@
 SRC_ALL		=	lex/replacements env path my_perror \
 				builtins/cd builtins/env	\
 				lex/dynarray lex/lex		\
-				lex/get_args_from_tokens
+				lex/get_args_from_tokens	\
+				builtins/set
 
 SRC_NT		=	main exec print_status \
 				builtins/exit builtins/clear	\
@@ -74,4 +75,7 @@ fclean: clean
 
 re:	fclean all
 
-.PHONY: all tests_run clean_cov clean fclean re
+debug:		CFLAGS += -g
+debug:		fclean all
+
+.PHONY: all tests_run clean_cov clean fclean re debug

@@ -13,7 +13,8 @@
 
 static int check_varname(char *name)
 {
-    if (!my_char_is_upper(name[0]) && !my_char_is_lower(name[0])) {
+    if (!my_char_is_upper(name[0]) && !my_char_is_lower(name[0])
+        && name[0] != '_') {
         my_puterr("setenv: Variable must begin with a letter.\n");
         return 1;
     }
