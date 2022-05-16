@@ -21,33 +21,24 @@ static void free_tokens(struct lex_token *tokens)
     free(tokens);
 }
 
-static struct loc_var **init_vars(void)
-{
-    struct loc_var **local_var = malloc(sizeof(struct loc_var *));
-
-    local_var[0] = NULL;
-    return local_var;
-}
-
-bool mainloop(int *laststatus)
+bool mainloop(int *laststatus, struct tab_var *tab)
 {
     char *line = NULL;
     size_t linesize = 0;
     bool ret;
     struct lex_token *tokens;
-    struct loc_var **local_var = init_vars();
 
     if (isatty(0))
         my_putstr("$> ");
     ret = getline(&line, &linesize, stdin) != -1;
     if (ret) {
         tokens = lex_line(line);
-        if (handle_replacements(tokens, laststatus, local_var)) {
+        if (handle_replacements(tokens, laststatus, *tab)) {
             free(line);
             free_tokens(tokens);
             return ret;
         }
-        parse_exec_tokens(tokens, laststatus, -1, &local_var);
+        parse_exec_tokens(tokens, laststatus, -1, tab);
         free_tokens(tokens);
     }
     free(line);
@@ -57,10 +48,11 @@ bool mainloop(int *laststatus)
 int main(void)
 {
     int laststatus = 0;
+    struct tab_var tab = {NULL, 0};
 
     signal(SIGINT, SIG_IGN);
     signal(SIGQUIT, SIG_IGN);
-    while (mainloop(&laststatus));
+    while (mainloop(&laststatus, &tab));
     if (isatty(0))
         my_putstr("exit\n");
     return laststatus;

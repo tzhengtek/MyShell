@@ -11,69 +11,65 @@
 #include "mysh.h"
 #include "my.h"
 
-static int is_defined(const char *name, struct loc_var **var)
+static int is_defined(const char *name, struct tab_var tab)
 {
     int index = 0;
 
-    if (var == NULL)
+    if (tab.size == 0)
         return -1;
     for (; name[index] != '=' && name[index] != '\0'; index++);
-    for (int i = 0; var[i] != NULL; i++) {
-        if (!strncmp(var[i]->name, name, index - 1))
+    for (int i = 0; i < tab.size; i++) {
+        if (!strncmp(tab.vars[i].name, name, index - 1))
             return i;
     }
     return -1;
 }
 
-char *my_getvar(const char *name, struct loc_var **var)
+char *my_getvar(const char *name, struct tab_var tab)
 {
-    int defined_index = is_defined(name, var);
+    int defined_index = is_defined(name, tab);
 
     if (defined_index == -1)
         return NULL;
-    return var[defined_index]->value;
+    return tab.vars[defined_index].value;
 }
 
-static void display_local_variable(struct loc_var **var)
+void display_local_variable(struct tab_var tab)
 {
-    if (var == NULL)
+    if (tab.size == 0)
         return;
-    for (int i = 0; var[i] != NULL; i++)
-        printf("%s\t%s\n", var[i]->name, var[i]->value);
+    for (int i = 0; i < tab.size; i++)
+        printf("%s\t%s\n", tab.vars[i].name, tab.vars[i].value);
 }
 
-static int define_value(char *var, struct loc_var ***local_vars,
-    char *arg, int index)
+static int define_value(char *var, struct tab_var *tab,
+    char *arg)
 {
     int defined_index = 0;
     int eq_index = 0;
-    struct loc_var *tmp = NULL;
 
-    defined_index = is_defined(arg, *local_vars);
+    defined_index = is_defined(arg, *tab);
     for (; arg[eq_index] != '=' && arg[eq_index] != '\0'; eq_index++);
     var[eq_index] = '\0';
     eq_index++;
     if (defined_index == -1) {
-        tmp = malloc(sizeof(struct loc_var));
-        tmp->name = strdup(arg);
-        tmp->value = strdup(arg + eq_index);
-        *local_vars = realloc(*local_vars, sizeof(struct loc_var *[index + 2]));
-        (*local_vars)[index] = tmp;
+        tab->vars = realloc(tab->vars, sizeof(struct loc_var [tab->size + 1]));
+        tab->vars[tab->size] = (struct loc_var)
+            {strdup(var), strdup(var + eq_index)};
         return 1;
     } else {
-        free((*local_vars[defined_index])->value);
-        (*local_vars[defined_index])->value = strdup(arg + eq_index);
+        free((tab->vars[defined_index]).value);
+        tab->vars[defined_index].value = strdup(arg + eq_index);
         return 0;
     }
 }
 
 int set_variable(struct process *process)
 {
-    static int index = 0;
     char **args = process->words;
 
     if (!args[1]) {
-        display_local_variable(*(process->local_vars));
+        display_local_variable(*process->tab);
         return 0;
     }
     for (int i = 1; args[i] != NULL; i++) {
@@ -82,12 +78,8 @@ int set_variable(struct process *process)
             my_puterr("set: Variable must begin with a letter.\n");
             return 1;
         }
-        if (define_value(args[i], process->local_vars, args[i], index)) {
-            index++;
-            (*process->local_vars)[index] = NULL;
-        }
+        if (define_value(args[i], process->tab, args[i]))
+            process->tab->size++;
     }
-    printf("address %p\n", *process->local_vars);
-    display_local_variable(*process->local_vars);
     return 0;
 }

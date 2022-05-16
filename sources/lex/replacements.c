@@ -27,14 +27,14 @@ static int handle_builtin_variable(char **arg, int *laststatus)
 }
 
 static int handle_variable_replacements(char **arg, int *laststatus,
-    struct loc_var **var)
+    struct tab_var tab, enum lex_token_type *type)
 {
     char *result;
     char *tmp;
 
     if (handle_builtin_variable(arg, laststatus))
         return 0;
-    if ((result = my_getvar(arg[0] + 1, var))) {
+    if ((result = my_getvar(arg[0] + 1, tab))) {
         tmp = my_strdup(result + 1);
         free(*arg);
         *arg = tmp;
@@ -47,6 +47,7 @@ static int handle_variable_replacements(char **arg, int *laststatus,
         *laststatus = 1;
         return 1;
     }
+    *type = TOKEN_WORD;
     return 0;
 }
 
@@ -62,17 +63,15 @@ static void handle_replacement(char **arg)
 }
 
 int handle_replacements(struct lex_token *tokens, int *laststatus,
-struct loc_var **local_var)
+struct tab_var tab)
 {
     for (int i = 0; tokens[i].word; i++) {
         if (tokens[i].type == TOKEN_WORD)
             handle_replacement(&tokens[i].word);
-        if (tokens[i].type == TOKEN_VAR) {
-            if (handle_variable_replacements(&tokens[i].word, laststatus,
-            local_var))
-                return 1;
-            tokens[i].type = TOKEN_WORD;
-        }
+        if (tokens[i].type == TOKEN_VAR &&
+            handle_variable_replacements(&tokens[i].word,
+            laststatus, tab, &tokens[i].type))
+            return 1;
     }
     return 0;
 }

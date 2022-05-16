@@ -27,7 +27,7 @@ struct process {
     int stdout;
     int pipe[2];
     bool background;
-    struct loc_var ***local_vars;
+    struct tab_var *tab;
 };
 
 void print_status(int status);
@@ -43,4 +43,6 @@ void my_setenv(char *key, char *value);
 
 char *get_path(char *pathname);
 
-char *my_getvar(const char *name, struct loc_var **var);
+char *my_getvar(const char *name, struct tab_var tab);
+
+void display_local_variable(struct tab_var tab);

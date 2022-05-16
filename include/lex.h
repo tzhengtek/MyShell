@@ -58,6 +58,7 @@ struct lex_dynarray {
 };
 
 struct loc_var;
+struct tab_var;
 
 void dynarray_init(struct lex_dynarray *array);
 void dynarray_append(struct lex_dynarray *array, struct lex_token value);
@@ -74,8 +75,8 @@ int redirect_stdin(struct lex_token *tokens, int end);
 void restore_redirected(int stdout, int stdin);
 
 int handle_replacements(struct lex_token *tokens, int *laststatus,
-struct loc_var **local_var);
+struct tab_var tab);
 
 char **get_args_from_tokens(struct lex_token *tokens, int end);
 void parse_exec_tokens(struct lex_token *tokens, int *laststatus,
-    int stdin_restore, struct loc_var ***local_var);
+    int stdin_restore, struct tab_var *tab);
