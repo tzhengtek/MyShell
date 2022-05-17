@@ -21,7 +21,7 @@ static void free_tokens(struct lex_token *tokens)
     free(tokens);
 }
 
-bool mainloop(int *laststatus)
+bool mainloop(int *laststatus, struct tab_var *tab)
 {
     char *line = NULL;
     size_t linesize = 0;
@@ -33,12 +33,12 @@ bool mainloop(int *laststatus)
     ret = getline(&line, &linesize, stdin) != -1;
     if (ret) {
         tokens = lex_line(line);
-        if (handle_replacements(tokens, laststatus)) {
+        if (handle_replacements(tokens, laststatus, *tab)) {
             free(line);
             free_tokens(tokens);
             return ret;
         }
-        parse_exec_tokens(tokens, laststatus, -1);
+        parse_exec_tokens(tokens, laststatus, -1, tab);
         free_tokens(tokens);
     }
     free(line);
@@ -48,10 +48,11 @@ bool mainloop(int *laststatus)
 int main(void)
 {
     int laststatus = 0;
+    struct tab_var tab = {NULL, 0};
 
     signal(SIGINT, SIG_IGN);
     signal(SIGQUIT, SIG_IGN);
-    while (mainloop(&laststatus));
+    while (mainloop(&laststatus, &tab));
     if (isatty(0))
         my_putstr("exit\n");
     return laststatus;

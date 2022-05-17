@@ -11,12 +11,23 @@
 
 extern char **environ;
 
+struct loc_var {
+    char *name;
+    char *value;
+};
+
+struct tab_var {
+    struct loc_var *vars;
+    int size;
+};
+
 struct process {
     char **words;
     int stdin;
     int stdout;
     int pipe[2];
     bool background;
+    struct tab_var *tab;
 };
 
 void print_status(int status);
@@ -31,3 +42,8 @@ char *my_getenv(char *key);
 void my_setenv(char *key, char *value);
 
 char *get_path(char *pathname);
+
+char *my_getvar(const char *name, struct tab_var tab);
+
+void display_local_variable(struct tab_var tab);
+int is_defined(const char *name, struct tab_var tab);

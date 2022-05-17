@@ -46,7 +46,7 @@ int init_process(struct lex_token *tokens, struct process *out, bool piped)
 }
 
 void parse_exec_tokens(struct lex_token *tokens, int *laststatus,
-    int stdin_restore)
+    int stdin_restore, struct tab_var *tab)
 {
     int end = find_inst_end(tokens);
     int next_stdin = -1;
@@ -56,13 +56,14 @@ void parse_exec_tokens(struct lex_token *tokens, int *laststatus,
         *laststatus = 1;
         return restore_redirected(process.stdout, process.stdin);
     }
+    process.tab = tab;
     exec(&process, laststatus);
     free(process.words);
     restore_redirected(process.stdout, process.stdin);
     if (process.background)
         next_stdin = move_fd_with_copy(process.pipe[0], 0);
     if (tokens[end].word != NULL)
-        parse_exec_tokens(tokens + end + 1, laststatus, next_stdin);
+        parse_exec_tokens(tokens + end + 1, laststatus, next_stdin, tab);
     if (process.background)
         move_fd(next_stdin, 0);
 }
