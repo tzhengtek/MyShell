@@ -20,7 +20,7 @@ static void move_tab(struct tab_var *tab, int index)
     tab->size--;
 }
 
-int unset_variable(struct process *process)
+int builtin_unset_variable(struct process *process)
 {
     char **args = process->words;
     int index = 0;

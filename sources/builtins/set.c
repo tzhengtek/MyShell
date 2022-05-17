@@ -53,18 +53,18 @@ static int define_value(char *var, struct tab_var *tab,
     var[eq_index] = '\0';
     eq_index++;
     if (defined_index == -1) {
-        tab->vars = realloc(tab->vars, sizeof(struct loc_var [tab->size + 1]));
+        tab->vars = realloc(tab->vars, sizeof(struct loc_var[tab->size + 1]));
         tab->vars[tab->size] = (struct loc_var)
             {strdup(var), strdup(var + eq_index)};
         return 1;
     } else {
-        free((tab->vars[defined_index]).value);
+        free(tab->vars[defined_index].value);
         tab->vars[defined_index].value = strdup(arg + eq_index);
         return 0;
     }
 }
 
-int set_variable(struct process *process)
+int builtin_set_variable(struct process *process)
 {
     char **args = process->words;
 

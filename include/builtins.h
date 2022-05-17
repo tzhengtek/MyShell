@@ -17,8 +17,8 @@ builtin_func builtin_setenv;
 builtin_func builtin_unsetenv;
 builtin_func builtin_exit;
 builtin_func builtin_exec;
-builtin_func set_variable;
-builtin_func unset_variable;
+builtin_func builtin_set_variable;
+builtin_func builtin_unset_variable;
 
 struct builtin {
     char *name;
