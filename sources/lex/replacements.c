@@ -37,7 +37,7 @@ static int handle_variable_replacements(char **arg, int *laststatus,
     if (handle_builtin_variable(arg, laststatus, type))
         return 0;
     if ((result = my_getvar(arg[0] + 1, tab))) {
-        tmp = my_strdup(result + 1);
+        tmp = my_strdup(result);
         free(*arg);
         *arg = tmp;
     } else if ((result = my_getenv(arg[0] + 1))) {
