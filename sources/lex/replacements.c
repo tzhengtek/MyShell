@@ -12,7 +12,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-static int handle_builtin_variable(char **arg, int *laststatus)
+static int handle_builtin_variable(char **arg, int *laststatus,
+    enum lex_token_type *type)
 {
     char *result;
 
@@ -21,6 +22,7 @@ static int handle_builtin_variable(char **arg, int *laststatus)
         sprintf(result, "%u", *laststatus & 0xff);
         free(*arg);
         *arg = result;
+        *type = TOKEN_WORD;
         return 1;
     }
     return 0;
@@ -32,7 +34,7 @@ static int handle_variable_replacements(char **arg, int *laststatus,
     char *result;
     char *tmp;
 
-    if (handle_builtin_variable(arg, laststatus))
+    if (handle_builtin_variable(arg, laststatus, type))
         return 0;
     if ((result = my_getvar(arg[0] + 1, tab))) {
         tmp = my_strdup(result + 1);

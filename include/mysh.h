@@ -46,3 +46,4 @@ char *get_path(char *pathname);
 char *my_getvar(const char *name, struct tab_var tab);
 
 void display_local_variable(struct tab_var tab);
+int is_defined(const char *name, struct tab_var tab);

@@ -18,4 +18,5 @@ static const struct builtin BUILTINS[] = {
     { "exit", builtin_exit },
     { "exec", builtin_exec },
     { "set", set_variable },
+    { "unset", unset_variable },
 };

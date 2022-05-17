@@ -11,7 +11,7 @@
 #include "mysh.h"
 #include "my.h"
 
-static int is_defined(const char *name, struct tab_var tab)
+int is_defined(const char *name, struct tab_var tab)
 {
     int index = 0;
 
