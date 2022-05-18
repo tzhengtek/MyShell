@@ -54,8 +54,8 @@ static int define_value(char *var, struct tab_var *tab,
     eq_index++;
     if (defined_index == -1) {
         tab->vars = realloc(tab->vars, sizeof(struct loc_var[tab->size + 1]));
-        tab->vars[tab->size] = (struct loc_var)
-            {strdup(var), strdup(var + eq_index)};
+        tab->vars[tab->size] =
+            ((struct loc_var) { strdup(var), strdup(var + eq_index) });
         return 1;
     } else {
         free(tab->vars[defined_index].value);
