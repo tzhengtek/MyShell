@@ -29,7 +29,7 @@ char **get_args_from_tokens(struct lex_token *tokens, int end)
     bool next_new = true;
 
     for (int i = 0; i < end; i++) {
-        if (tokens[i].type == TOKEN_SPACE) {
+        if (tokens[i].type != TOKEN_WORD) {
             next_new = true;
             continue;
         }
