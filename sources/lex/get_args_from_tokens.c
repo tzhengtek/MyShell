@@ -36,7 +36,7 @@ char **get_args_from_tokens(struct lex_token *tokens, int end)
         idx += next_new;
         if (idx + 2 > capacity) {
             capacity *= 2;
-            words = realloc(words, sizeof(char *[idx + 2]));
+            words = realloc(words, sizeof(char *[capacity]));
         }
         append(words + idx, next_new, tokens + i);
         next_new = false;
