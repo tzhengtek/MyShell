@@ -50,8 +50,10 @@ static void find_token_type(struct lex_status *status, char c)
             commit_word(status);
         status->currtype = TOKEN_REDIRECT;
     }
-    if (c == '|' || c == ';') {
-        commit_word(status);
+    if (c == '|' || c == ';' || c == '&') {
+        if (!((c == '|' && status->line[status->word_start] == '|') ||
+            (c == '&' && status->line[status->word_start] == '&')))
+            commit_word(status);
         status->currtype = TOKEN_SINOP;
     }
     if (c == '$') {

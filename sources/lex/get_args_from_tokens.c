@@ -18,7 +18,7 @@ char **get_args_from_tokens(struct lex_token *tokens, int end)
         if (tokens[i].type == TOKEN_WORD)
             count++;
     }
-    words = malloc(sizeof(char *) * (count + 1));
+    words = malloc(sizeof(char *[count + 1]));
     count = 0;
     for (int i = 0; i < end; i++) {
         if (tokens[i].type == TOKEN_WORD)

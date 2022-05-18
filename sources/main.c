@@ -38,6 +38,7 @@ bool mainloop(int *laststatus, struct tab_var *tab)
             free_tokens(tokens);
             return ret;
         }
+        debug_print_tokens(tokens);
         parse_exec_tokens(tokens, laststatus, -1, tab);
         free_tokens(tokens);
     }

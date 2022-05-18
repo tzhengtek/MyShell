@@ -27,7 +27,8 @@ int init_process(struct lex_token *tokens, struct process *out, bool piped)
 
     out->stdin = redirect_stdin(tokens, end);
     out->stdout = redirect_stdout(tokens, end);
-    out->background = tokens[end].word != NULL && tokens[end].word[0] == '|';
+    out->background = tokens[end].word != NULL && tokens[end].word[0] == '|'
+        && tokens[end].word[1] != '|';
     if (out->stdout == FD_ERR || out->stdin == FD_ERR)
         return 1;
     if (out->stdout != FD_NONE && out->background)
