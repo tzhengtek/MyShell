@@ -42,6 +42,8 @@ bool valid_in_curr_word(struct lex_status *status)
             c == '?' || c == '#' || c == '@';
     if (status->currtype == TOKEN_SPACE)
         return (c == ' ' || c == '\t' || c == '\n');
+    if (status->currtype == TOKEN_ESCAPED)
+        return status->offset - status->word_start == 1;
     return true;
 }
 
@@ -56,9 +58,9 @@ static void find_token_type(struct lex_status *status, char c)
         commit_word(status);
         status->currtype = TOKEN_SINOP;
     }
-    if (c == '$') {
+    if (c == '$' || c == '\\') {
         commit_word(status);
-        status->currtype = TOKEN_VAR;
+        status->currtype = c == '$' ? TOKEN_VAR : TOKEN_ESCAPED;
     }
     if ((c == ' ' || c == '\t' || c == '\n')
         && status->currtype != TOKEN_SPACE) {
@@ -73,7 +75,8 @@ void handle_char(struct lex_status *status)
 
     if (!valid_in_curr_word(status))
         commit_word(status);
-    find_token_type(status, c);
+    if (status->currtype != TOKEN_ESCAPED)
+        find_token_type(status, c);
     if (status->currtype == TOKEN_START)
         status->currtype = TOKEN_WORD;
 }

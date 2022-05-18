@@ -33,6 +33,8 @@ enum lex_token_type {
     TOKEN_VAR,
     /// Token is a word separator, aka whitespace
     TOKEN_SPACE,
+    /// Token is an escaped char ( \ + one char)
+    TOKEN_ESCAPED,
 };
 
 struct lex_status {
