@@ -58,7 +58,7 @@ void parse_exec_tokens(struct lex_token *tokens, int *laststatus,
     }
     process.tab = tab;
     exec(&process, laststatus);
-    free(process.words);
+    free_array(process.words);
     restore_redirected(process.stdout, process.stdin);
     if (process.background)
         next_stdin = move_fd_with_copy(process.pipe[0], 0);

@@ -40,6 +40,8 @@ bool valid_in_curr_word(struct lex_status *status)
         return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
             (c >= '0' && c <= '9') || c == '_' ||
             c == '?' || c == '#' || c == '@';
+    if (status->currtype == TOKEN_SPACE)
+        return (c == ' ' || c == '\t' || c == '\n');
     return true;
 }
 
@@ -58,17 +60,17 @@ static void find_token_type(struct lex_status *status, char c)
         commit_word(status);
         status->currtype = TOKEN_VAR;
     }
+    if ((c == ' ' || c == '\t' || c == '\n')
+        && status->currtype != TOKEN_SPACE) {
+        commit_word(status);
+        status->currtype = TOKEN_SPACE;
+    }
 }
 
 void handle_char(struct lex_status *status)
 {
     char c = status->line[status->offset];
 
-    if (c == ' ' || c == '\t' || c == '\n') {
-        commit_word(status);
-        status->word_start++;
-        return;
-    }
     if (!valid_in_curr_word(status))
         commit_word(status);
     find_token_type(status, c);

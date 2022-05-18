@@ -31,6 +31,8 @@ enum lex_token_type {
     TOKEN_WORD_IGN,
     /// Current word is a variable
     TOKEN_VAR,
+    /// Token is a word separator, aka whitespace
+    TOKEN_SPACE,
 };
 
 struct lex_status {
