@@ -21,6 +21,15 @@ static void free_tokens(struct lex_token *tokens)
     free(tokens);
 }
 
+static void free_local_vars(struct tab_var tab)
+{
+    for (int i = 0; i < tab.size; i++) {
+        free(tab.vars[i].name);
+        free(tab.vars[i].value);
+    }
+    free(tab.vars);
+}
+
 bool mainloop(int *laststatus, struct tab_var *tab)
 {
     char *line = NULL;
@@ -55,5 +64,6 @@ int main(void)
     while (mainloop(&laststatus, &tab));
     if (isatty(0))
         my_putstr("exit\n");
+    free_local_vars(tab);
     return laststatus;
 }

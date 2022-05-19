@@ -32,23 +32,23 @@ static int handle_variable_replacements(char **arg, int *laststatus,
     struct tab_var tab, enum lex_token_type *type)
 {
     char *result;
+    char *dup_arg = my_concat(2, *arg, "=");
     char *tmp;
 
     if (handle_builtin_variable(arg, laststatus, type))
         return 0;
-    if ((result = my_getvar(arg[0] + 1, tab))) {
+    if ((result = my_getvar(arg[0] + 1, tab)) ||
+        (result = my_getenv(dup_arg + 1))) {
         tmp = my_strdup(result);
-        free(*arg);
-        *arg = tmp;
-    } else if ((result = my_getenv(arg[0] + 1))) {
-        tmp = my_strdup(result + 1);
         free(*arg);
         *arg = tmp;
     } else {
         dprintf(2, "%s: Undefined variable.\n", arg[0] + 1);
         *laststatus = 1;
+        free(dup_arg);
         return 1;
     }
+    free(dup_arg);
     *type = TOKEN_WORD;
     return 0;
 }
