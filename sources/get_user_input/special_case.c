@@ -22,7 +22,7 @@ void move_cursor(char *line, int *len)
         printf("\033[1D");
     }
     if (n2 == 'C') {
-        if (*len == strlen(line))
+        if (line == NULL || *len == strlen(line))
             return;
         (*len) += 1;
         printf("\033[1C");
