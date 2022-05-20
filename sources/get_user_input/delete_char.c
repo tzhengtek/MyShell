@@ -16,21 +16,18 @@ void delete_end(char *line, int *len)
 
 void delete_middle(char *line, int *len)
 {
-    int i = 0;
+    int line_len = strlen(line);
+    int move_num = strlen(line) - *len;
 
-    while (i < *len - 1)
-        i++;
-    *len += 1;
-    printf("\033[1D");
-    // printf("Y");
-    for (; i < *len + 2; i++) {
-        printf("%c", line[i + 1]);
-        line[i - 2] = line[i + 1];
-    }
-    printf("%c", ' ');
-    printf("\033[4D");
-    line[i - 1] = '\0';
+    for (int i = 0; i < move_num; i++)
+        line[line_len - move_num - 1 + i] = line[line_len - move_num + i];
+    line[line_len - 1] = '\0';
     *len -= 1;
+    printf("\033[1D");
+    for (int i = 0; i < move_num; i++)
+        printf("%c", line[line_len - move_num + i - 1]);
+    printf(" ");
+    printf("\033[%dD", move_num + 1);
 }
 
 void delete_char(char *line, int *len)
