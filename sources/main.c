@@ -31,12 +31,14 @@ bool mainloop(int *laststatus, struct tab_var *tab)
 
     if (isatty(0)) {
         if (get_user_input(&line)) {
+            free(line);
             return false;
         }
+        ret = 1;
     } else {
         ret = getline(&line, &linesize, stdin) != -1;
     }
-    printf("line\t: %s\n", line);
+    // printf("line\t: %s\n", line);
     if (ret) {
         tokens = lex_line(line);
         if (handle_replacements(tokens, laststatus, *tab)) {

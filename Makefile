@@ -13,7 +13,9 @@ SRC_ALL		=	lex/replacements env path my_perror \
 
 SRC_NT		=	main exec print_status \
 				builtins/exit builtins/clear	\
-				lex/parse pipe fd lex/debug_token get_user_input
+				lex/parse pipe fd lex/debug_token \
+				get_user_input/get_user_input get_user_input/special_case \
+				get_user_input/delete_char get_user_input/insert_char\
 
 SRC_TEST	=	test_replacements	\
 				test_my_perror		\
@@ -28,7 +30,7 @@ SRC_EXEC	=	$(SRC_ALL) $(SRC_NT)
 OBJ_EXEC	=	$(SRC_EXEC:%=obj/%.o)
 OBJ_TEST	=	$(SRC_TEST:%=obj/tests/%.o) $(SRC_ALL:%=obj/%.g.o)
 
-CFLAGS		=
+CFLAGS		=	-g3
 CPPFLAGS	=	-iquote include -Wall -Wextra
 
 LIBMY		=	lib/libmy.a

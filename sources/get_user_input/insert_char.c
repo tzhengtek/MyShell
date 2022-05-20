@@ -1,0 +1,47 @@
+/*
+** EPITECH PROJECT, 2022
+** 42sh
+** File description:
+** insert_char
+*/
+
+#include <ncurses.h>
+
+void inset_end(char **line, int *len, char c)
+{
+    printf("%c", c);
+    *line = realloc(*line, sizeof(char) * (*len + 2));
+    (*line)[*len] = c;
+    (*line)[*len + 1] = '\0';
+    *len = strlen(*line);
+}
+
+void inset_middle(char **line, int *len, char c)
+{
+    int move_num = 0;
+    int index = 0;
+    int line_len = strlen(*line);
+
+    for (int i = *len; (*line)[i] != '\0'; i++)
+        move_num++;
+    *line = realloc(*line, sizeof(char[line_len + 2]));
+    for (int i = 0; i < move_num; i++)
+        (*line)[line_len - i] = (*line)[line_len - 1 - i];
+    (*line)[line_len - move_num] = c;
+    (*line)[line_len + 1] = '\0';
+    *len = strlen(*line);
+    printf("%c", c);
+    for (int i = 0; i < move_num; i++)
+        printf("%c", (*line)[line_len - move_num + i + 1]);
+    printf("\033[%dD", move_num);
+    *len -= move_num;
+}
+
+void inset_char(char **line, int *len, char c)
+{
+    if (*line == NULL || my_strlen(*line) == *len) {
+        inset_end(line, len, c);
+    } else {
+        inset_middle(line, len, c);
+    }
+}
