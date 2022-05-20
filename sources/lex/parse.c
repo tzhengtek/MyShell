@@ -53,7 +53,8 @@ int init_process(struct lex_token *tokens, struct process *out, bool piped)
 
     out->stdin = redirect_stdin(tokens, end);
     out->stdout = redirect_stdout(tokens, end);
-    out->background = tokens[end].word != NULL && tokens[end].word[0] == '|';
+    out->background = tokens[end].word != NULL && tokens[end].word[0] == '|'
+        && tokens[end].word[1] != '|';
     if(check_proc_errors(tokens, out, piped))
         return 1;
     if (out->background) {
@@ -82,6 +83,7 @@ void parse_exec_tokens(struct lex_token *tokens, int *laststatus,
     restore_redirected(process.stdout, process.stdin);
     if (process.background)
         next_stdin = move_fd_with_copy(process.pipe[0], 0);
+    skip_command(tokens, &end, laststatus);
     if (tokens[end].word != NULL)
         parse_exec_tokens(tokens + end + 1, laststatus, next_stdin, tab);
     if (process.background)

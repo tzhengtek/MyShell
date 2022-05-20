@@ -34,7 +34,9 @@ bool valid_in_curr_word(struct lex_status *status)
     if (status->currtype == TOKEN_REDIRECT)
         return (status->offset - status->word_start == 1
                 && c == status->line[status->offset - 1]);
-    if (status->currtype == TOKEN_SINOP)
+    if (status->currtype == TOKEN_SINOP &&
+        !((c == '|' && status->line[status->word_start] == '|') ||
+        (c == '&' && status->line[status->word_start] == '&')))
         return false;
     if (status->currtype == TOKEN_VAR)
         return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
@@ -54,8 +56,10 @@ static void find_token_type(struct lex_status *status, char c)
             commit_word(status);
         status->currtype = TOKEN_REDIRECT;
     }
-    if (c == '|' || c == ';') {
-        commit_word(status);
+    if (c == '|' || c == ';' || c == '&') {
+        if (!((c == '|' && status->line[status->word_start] == '|') ||
+            (c == '&' && status->line[status->word_start] == '&')))
+            commit_word(status);
         status->currtype = TOKEN_SINOP;
     }
     if (c == '$' || c == '\\') {
