@@ -27,8 +27,6 @@ void move_cursor(char *line, int *len)
         (*len) += 1;
         printf("\033[1C");
     }
-    if (n2 == 'K')
-        line[1] = '\0';
 }
 
 int special_case(char c, char *line, int *len)
