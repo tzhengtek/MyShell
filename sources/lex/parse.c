@@ -30,7 +30,8 @@ static bool is_empty(struct lex_token *tokens, int end)
     return true;
 }
 
-static bool check_proc_errors(struct lex_token *tokens, struct process *out, bool piped)
+static bool check_proc_errors(struct lex_token *tokens, struct process *out,
+    bool piped)
 {
     int end = find_inst_end(tokens);
 
