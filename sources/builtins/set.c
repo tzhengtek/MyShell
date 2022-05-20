@@ -13,13 +13,10 @@
 
 int is_defined(const char *name, struct tab_var tab)
 {
-    int index = 0;
-
     if (tab.size == 0)
         return -1;
-    for (; name[index] != '=' && name[index] != '\0'; index++);
     for (int i = 0; i < tab.size; i++) {
-        if (!strncmp(tab.vars[i].name, name, index))
+        if (!strcmp(tab.vars[i].name, name))
             return i;
     }
     return -1;
@@ -47,12 +44,12 @@ static int define_value(char *var, struct tab_var *tab)
     int defined_index = 0;
     int eq_index = 0;
 
-    defined_index = is_defined(var, *tab);
     for (; var[eq_index] != '=' && var[eq_index] != '\0'; eq_index++);
     if (var[eq_index] != '\0') {
         var[eq_index] = '\0';
         eq_index++;
     }
+    defined_index = is_defined(var, *tab);
     if (defined_index == -1) {
         tab->vars = realloc(tab->vars, sizeof(struct loc_var[tab->size + 1]));
         tab->vars[tab->size] =

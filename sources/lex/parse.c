@@ -21,6 +21,31 @@ int find_inst_end(struct lex_token *tokens)
     return i;
 }
 
+static bool is_empty(struct lex_token *tokens, int end)
+{
+    for (int i = 0; i < end; i++) {
+        if (tokens[i].type == TOKEN_WORD)
+            return false;
+    }
+    return true;
+}
+
+static bool check_proc_errors(struct lex_token *tokens, struct process *out, bool piped)
+{
+    int end = find_inst_end(tokens);
+
+    if (out->stdout == FD_ERR || out->stdin == FD_ERR)
+        return 1;
+    if (out->stdout != FD_NONE && out->background)
+        return my_puterr(ERR_AMB_OUT), 1;
+    if (out->stdin != FD_NONE && piped)
+        return my_puterr(ERR_AMB_IN), 1;
+    if (is_empty(tokens, end) && (out->background || piped
+        || out->stdin != FD_NONE || out->stdout != FD_NONE))
+        return my_puterr(ERR_NULL_CMD), 1;
+    return 0;
+}
+
 int init_process(struct lex_token *tokens, struct process *out, bool piped)
 {
     int end = find_inst_end(tokens);
@@ -29,14 +54,8 @@ int init_process(struct lex_token *tokens, struct process *out, bool piped)
     out->stdout = redirect_stdout(tokens, end);
     out->background = tokens[end].word != NULL && tokens[end].word[0] == '|'
         && tokens[end].word[1] != '|';
-    if (out->stdout == FD_ERR || out->stdin == FD_ERR)
+    if(check_proc_errors(tokens, out, piped))
         return 1;
-    if (out->stdout != FD_NONE && out->background)
-        return my_puterr(ERR_AMB_OUT), 1;
-    if (out->stdin != FD_NONE && piped)
-        return my_puterr(ERR_AMB_IN), 1;
-    if (end == 0 && (out->background || piped))
-        return my_puterr(ERR_NULL_CMD), 1;
     if (out->background) {
         if (pipe(out->pipe))
             return -1;
@@ -59,7 +78,7 @@ void parse_exec_tokens(struct lex_token *tokens, int *laststatus,
     }
     process.tab = tab;
     exec(&process, laststatus);
-    free(process.words);
+    free_array(process.words);
     restore_redirected(process.stdout, process.stdin);
     if (process.background)
         next_stdin = move_fd_with_copy(process.pipe[0], 0);
