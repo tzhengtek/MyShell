@@ -21,6 +21,15 @@ int find_inst_end(struct lex_token *tokens)
     return i;
 }
 
+static bool is_empty(struct lex_token *tokens, int end)
+{
+    for (int i = 0; i < end; i++) {
+        if (tokens[i].type == TOKEN_WORD)
+            return false;
+    }
+    return true;
+}
+
 int init_process(struct lex_token *tokens, struct process *out, bool piped)
 {
     int end = find_inst_end(tokens);
@@ -34,7 +43,8 @@ int init_process(struct lex_token *tokens, struct process *out, bool piped)
         return my_puterr(ERR_AMB_OUT), 1;
     if (out->stdin != FD_NONE && piped)
         return my_puterr(ERR_AMB_IN), 1;
-    if (end == 0 && (out->background || piped))
+    if (is_empty(tokens, end) && (out->background || piped
+        || out->stdin != FD_NONE || out->stdout != FD_NONE))
         return my_puterr(ERR_NULL_CMD), 1;
     if (out->background) {
         if (pipe(out->pipe))
