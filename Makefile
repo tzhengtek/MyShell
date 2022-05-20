@@ -13,7 +13,7 @@ SRC_ALL		=	lex/replacements env path my_perror \
 
 SRC_NT		=	main exec print_status \
 				builtins/exit builtins/clear	\
-				lex/parse pipe fd lex/debug_token
+				lex/parse pipe fd lex/debug_token get_user_input
 
 SRC_TEST	=	test_replacements	\
 				test_my_perror		\
