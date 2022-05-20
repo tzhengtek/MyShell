@@ -8,14 +8,19 @@
 #include "my.h"
 #include "mysh.h"
 #include "lex.h"
+#include "cleanup.h"
 
 #include <signal.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <stdio.h>
 
-static void free_tokens(struct lex_token *tokens)
+static void free_tokens(struct lex_token **_tokens)
 {
+    struct lex_token *tokens = *_tokens;
+
+    if (tokens == NULL)
+        return;
     for (int i = 0; tokens[i].word; i++)
         free(tokens[i].word);
     free(tokens);
@@ -32,25 +37,20 @@ static void free_local_vars(struct tab_var tab)
 
 bool mainloop(int *laststatus, struct tab_var *tab)
 {
-    char *line = NULL;
+    AUTOFREE char *line = NULL;
     size_t linesize = 0;
     bool ret;
-    struct lex_token *tokens;
+    __attribute__((cleanup(free_tokens))) struct lex_token *tokens = NULL;
 
     if (isatty(0))
         my_putstr("$> ");
     ret = getline(&line, &linesize, stdin) != -1;
     if (ret) {
         tokens = lex_line(line);
-        if (handle_replacements(tokens, laststatus, *tab)) {
-            free(line);
-            free_tokens(tokens);
+        if (handle_replacements(tokens, laststatus, *tab))
             return ret;
-        }
         parse_exec_tokens(tokens, laststatus, -1, tab);
-        free_tokens(tokens);
     }
-    free(line);
     return ret;
 }
 
