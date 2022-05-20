@@ -82,6 +82,7 @@ void parse_exec_tokens(struct lex_token *tokens, int *laststatus,
     restore_redirected(process.stdout, process.stdin);
     if (process.background)
         next_stdin = move_fd_with_copy(process.pipe[0], 0);
+    skip_command(tokens, &end, laststatus);
     if (tokens[end].word != NULL)
         parse_exec_tokens(tokens + end + 1, laststatus, next_stdin, tab);
     if (process.background)

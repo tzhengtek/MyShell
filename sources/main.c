@@ -49,7 +49,6 @@ bool mainloop(int *laststatus, struct tab_var *tab)
         tokens = lex_line(line);
         if (handle_replacements(tokens, laststatus, *tab))
             return ret;
-        debug_print_tokens(tokens);
         parse_exec_tokens(tokens, laststatus, -1, tab);
     }
     return ret;

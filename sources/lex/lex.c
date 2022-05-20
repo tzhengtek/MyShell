@@ -34,7 +34,9 @@ bool valid_in_curr_word(struct lex_status *status)
     if (status->currtype == TOKEN_REDIRECT)
         return (status->offset - status->word_start == 1
                 && c == status->line[status->offset - 1]);
-    if (status->currtype == TOKEN_SINOP)
+    if (status->currtype == TOKEN_SINOP &&
+        !((c == '|' && status->line[status->word_start] == '|') ||
+        (c == '&' && status->line[status->word_start] == '&')))
         return false;
     if (status->currtype == TOKEN_VAR)
         return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
