@@ -76,7 +76,8 @@ static void handle_escape(struct lex_token *token)
 int handle_replacements(struct lex_token *tokens, int *laststatus,
     struct tab_var tab)
 {
-    for (int i = 0; tokens[i].word; i++) {
+    for (int i = 0; tokens[i].word != NULL &&
+        tokens[i].type != TOKEN_SINOP; i++) {
         if (tokens[i].type == TOKEN_WORD)
             handle_replacement(&tokens[i].word);
         if (tokens[i].type == TOKEN_ESCAPED)
