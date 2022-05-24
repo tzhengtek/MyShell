@@ -12,7 +12,8 @@ static const char history[] = ".history";
 
 typedef struct history_s {
     int number;
-    char *command;
+    char **command;
+    int index;
 } history_t;
 
 char *int_to_char(int nb);
