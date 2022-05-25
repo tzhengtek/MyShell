@@ -13,13 +13,10 @@
 
 int is_defined(const char *name, struct tab_var tab)
 {
-    int index = 0;
-
     if (tab.size == 0)
         return -1;
-    for (; name[index] != '=' && name[index] != '\0'; index++);
     for (int i = 0; i < tab.size; i++) {
-        if (!strncmp(tab.vars[i].name, name, index - 1))
+        if (!strcmp(tab.vars[i].name, name))
             return i;
     }
     return -1;
@@ -42,24 +39,25 @@ void display_local_variable(struct tab_var tab)
         printf("%s\t%s\n", tab.vars[i].name, tab.vars[i].value);
 }
 
-static int define_value(char *var, struct tab_var *tab,
-    char *arg)
+static int define_value(char *var, struct tab_var *tab)
 {
     int defined_index = 0;
     int eq_index = 0;
 
-    defined_index = is_defined(arg, *tab);
-    for (; arg[eq_index] != '=' && arg[eq_index] != '\0'; eq_index++);
-    var[eq_index] = '\0';
-    eq_index++;
+    for (; var[eq_index] != '=' && var[eq_index] != '\0'; eq_index++);
+    if (var[eq_index] != '\0') {
+        var[eq_index] = '\0';
+        eq_index++;
+    }
+    defined_index = is_defined(var, *tab);
     if (defined_index == -1) {
         tab->vars = realloc(tab->vars, sizeof(struct loc_var[tab->size + 1]));
-        tab->vars[tab->size] = (struct loc_var)
-            {strdup(var), strdup(var + eq_index)};
+        tab->vars[tab->size] =
+            ((struct loc_var) { strdup(var), strdup(var + eq_index) });
         return 1;
     } else {
         free(tab->vars[defined_index].value);
-        tab->vars[defined_index].value = strdup(arg + eq_index);
+        tab->vars[defined_index].value = strdup(var + eq_index);
         return 0;
     }
 }
@@ -78,7 +76,7 @@ int builtin_set_variable(struct process *process)
             my_puterr("set: Variable must begin with a letter.\n");
             return 1;
         }
-        if (define_value(args[i], process->tab, args[i]))
+        if (define_value(args[i], process->tab))
             process->tab->size++;
     }
     return 0;

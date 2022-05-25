@@ -8,6 +8,7 @@
 #include "my.h"
 #include "mysh.h"
 #include "lex.h"
+#include "cleanup.h"
 
 #include <termios.h>
 #include <signal.h>
@@ -15,19 +16,32 @@
 #include <unistd.h>
 #include <stdio.h>
 
-static void free_tokens(struct lex_token *tokens)
+static void free_tokens(struct lex_token **_tokens)
 {
+    struct lex_token *tokens = *_tokens;
+
+    if (tokens == NULL)
+        return;
     for (int i = 0; tokens[i].word; i++)
         free(tokens[i].word);
     free(tokens);
 }
 
+static void free_local_vars(struct tab_var tab)
+{
+    for (int i = 0; i < tab.size; i++) {
+        free(tab.vars[i].name);
+        free(tab.vars[i].value);
+    }
+    free(tab.vars);
+}
+
 bool mainloop(int *laststatus, struct tab_var *tab)
 {
-    char *line = NULL;
+    AUTOFREE char *line = NULL;
     size_t linesize = 0;
     bool ret;
-    struct lex_token *tokens;
+    __attribute__((cleanup(free_tokens))) struct lex_token *tokens = NULL;
 
     if (isatty(0)) {
         if (get_user_input(&line)) {
@@ -40,15 +54,8 @@ bool mainloop(int *laststatus, struct tab_var *tab)
     }
     if (ret) {
         tokens = lex_line(line);
-        if (handle_replacements(tokens, laststatus, *tab)) {
-            free(line);
-            free_tokens(tokens);
-            return ret;
-        }
         parse_exec_tokens(tokens, laststatus, -1, tab);
-        free_tokens(tokens);
     }
-    free(line);
     return ret;
 }
 
@@ -69,6 +76,7 @@ int main(void)
     while (mainloop(&laststatus, &tab));
     if (isatty(0))
         my_putstr("exit\n");
+    free_local_vars(tab);
     tcsetattr( STDIN_FILENO, TCSANOW, &oldt);
     return laststatus;
 }
