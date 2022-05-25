@@ -9,12 +9,13 @@ SRC_ALL		=	lex/replacements env path my_perror \
 				builtins/cd builtins/env	\
 				lex/dynarray lex/lex		\
 				lex/get_args_from_tokens	\
-				builtins/set builtins/unset
+				builtins/set builtins/unset	\
+				history/int_to_char history/str_to_array history/epurstr \
+				history/history history/write_history history/utils
 
 SRC_NT		=	main exec print_status \
 				builtins/exit builtins/clear	\
-				lex/parse pipe fd lex/debug_token \
-				int_to_char str_to_array
+				lex/parse pipe fd lex/debug_token
 
 SRC_TEST	=	test_replacements	\
 				test_my_perror		\

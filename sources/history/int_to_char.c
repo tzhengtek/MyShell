@@ -22,13 +22,13 @@ char *int_to_char(int nb)
     int power = get_power(&i, nb);
     int p = 0;
     int j = 0;
-    char *str = NULL;
+    char *str = malloc(sizeof(char) * (power + 2));;
 
-    if (nb == 0)
-        return "0";
-    str = malloc(sizeof(char) * (power + 2));
-    if (str == NULL)
-        return "0";
+    if (nb == 0) {
+        str[0] = '0';
+        str[1] = '\0';
+        return str;
+    }
     for (int start = 0; start != power + 1; start++) {
         p = (nb / i);
         nb = nb - (p * i);
