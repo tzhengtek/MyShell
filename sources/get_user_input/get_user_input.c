@@ -8,6 +8,9 @@
 #include <ncurses.h>
 #include <termios.h>
 
+#include "my.h"
+#include "get_user_input.h"
+
 // int get_cursor_pos_x()
 // {
     // char buf[30] = {0};
@@ -56,7 +59,7 @@
 //     *len = strlen(*line);
 // }
 
-char *get_user_input(char **line)
+int get_user_input(char **line)
 {
     char c;
     int len = 0;

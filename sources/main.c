@@ -16,6 +16,8 @@
 #include <unistd.h>
 #include <stdio.h>
 
+int get_user_input(char **line);
+
 static void free_tokens(struct lex_token **_tokens)
 {
     struct lex_token *tokens = *_tokens;

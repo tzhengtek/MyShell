@@ -6,6 +6,9 @@
 */
 
 #include <ncurses.h>
+#include <stdlib.h>
+
+#include "my.h"
 
 void inset_end(char **line, int *len, char c)
 {
@@ -13,14 +16,13 @@ void inset_end(char **line, int *len, char c)
     *line = realloc(*line, sizeof(char) * (*len + 2));
     (*line)[*len] = c;
     (*line)[*len + 1] = '\0';
-    *len = strlen(*line);
+    *len = my_strlen(*line);
 }
 
 void inset_middle(char **line, int *len, char c)
 {
     int move_num = 0;
-    int index = 0;
-    int line_len = strlen(*line);
+    int line_len = my_strlen(*line);
 
     for (int i = *len; (*line)[i] != '\0'; i++)
         move_num++;
@@ -29,7 +31,7 @@ void inset_middle(char **line, int *len, char c)
         (*line)[line_len - i] = (*line)[line_len - 1 - i];
     (*line)[line_len - move_num] = c;
     (*line)[line_len + 1] = '\0';
-    *len = strlen(*line);
+    *len = my_strlen(*line);
     printf("%c", c);
     for (int i = 0; i < move_num; i++)
         printf("%c", (*line)[line_len - move_num + i + 1]);

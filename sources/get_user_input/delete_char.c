@@ -5,6 +5,10 @@
 ** delete_char
 */
 
+#include <stdio.h>
+
+#include "my.h"
+
 void delete_end(char *line, int *len)
 {
     line[*len - 1] = '\0';
@@ -16,8 +20,8 @@ void delete_end(char *line, int *len)
 
 void delete_middle(char *line, int *len)
 {
-    int line_len = strlen(line);
-    int move_num = strlen(line) - *len;
+    int line_len = my_strlen(line);
+    int move_num = my_strlen(line) - *len;
 
     for (int i = 0; i < move_num; i++)
         line[line_len - move_num - 1 + i] = line[line_len - move_num + i];
@@ -34,7 +38,7 @@ void delete_char(char *line, int *len)
 {
     if (*len == 0)
         return;
-    if (*len == strlen(line)) {
+    if (*len == my_strlen(line)) {
         delete_end(line, len);
     } else {
         delete_middle(line, len);
