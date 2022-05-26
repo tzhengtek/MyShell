@@ -8,6 +8,8 @@
 #pragma once
 
 #include <stdbool.h>
+#include <stdio.h>
+#include "history.h"
 
 extern char **environ;
 
@@ -30,6 +32,8 @@ struct process {
     struct tab_var *tab;
 };
 
+struct lex_token;
+
 void print_status(int status);
 void my_perror(char *prefix);
 
@@ -47,3 +51,11 @@ char *my_getvar(const char *name, struct tab_var tab);
 
 void display_local_variable(struct tab_var tab);
 int is_defined(const char *name, struct tab_var tab);
+
+int find_inst_end(struct lex_token *tokens);
+void skip_command(struct lex_token *token, int *end, int *laststatus);
+
+bool mainloop(int *laststatus, struct tab_var *tab, struct stock *stock);
+void read_config_file(
+    struct tab_var *tab, int *laststatus, struct stock *stock);
+bool isatty_advanced(int fd, bool init);

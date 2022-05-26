@@ -37,19 +37,22 @@ int find_redirect_of_type(struct lex_token *tokens, int end, char dest)
 int redirect_stdout(struct lex_token *tokens, int end)
 {
     int i = find_redirect_of_type(tokens, end, '>');
+    int j = i + 1;
     int redirect;
 
     if (i == FD_NONE)
         return FD_NONE;
     if (i == FD_ERR)
         return my_puterr(ERR_AMB_OUT), FD_ERR;
-    if (tokens[i + 1].type != TOKEN_WORD)
+    while (tokens[j].type == TOKEN_SPACE)
+        j++;
+    if (tokens[j].type != TOKEN_WORD)
         return my_puterr(ERR_NO_REDIRECT), FD_ERR;
-    tokens[i + 1].type = TOKEN_WORD_IGN;
-    redirect = open(tokens[i + 1].word,
+    tokens[j].type = TOKEN_WORD_IGN;
+    redirect = open(tokens[j].word,
         O_CREAT | O_WRONLY | (tokens[i].word[1] ? O_APPEND : O_TRUNC), 0664);
     if (redirect == -1)
-        return my_perror(tokens[i + 1].word), FD_ERR;
+        return my_perror(tokens[j].word), FD_ERR;
     return move_fd_with_copy(redirect, 1);
 }
 
@@ -58,7 +61,7 @@ int heredoc_loop(int output, char *eof, char *line, size_t *allocsiz)
     char *strip;
     int linesiz;
 
-    if (isatty(0))
+    if (isatty_advanced(0, false))
         my_putstr("? ");
     linesiz = getline(&line, allocsiz, stdin);
     if (linesiz == -1)
@@ -92,19 +95,22 @@ int parse_heredoc(char *eof)
 int redirect_stdin(struct lex_token *tokens, int end)
 {
     int i = find_redirect_of_type(tokens, end, '<');
+    int j = i + 1;
     int redirect;
 
     if (i == FD_NONE)
         return FD_NONE;
     if (i == FD_ERR)
         return my_puterr(ERR_AMB_IN), FD_ERR;
-    if (tokens[i + 1].type != TOKEN_WORD)
+    while (tokens[j].type == TOKEN_SPACE)
+        j++;
+    if (tokens[j].type != TOKEN_WORD)
         return my_puterr(ERR_NO_REDIRECT), FD_ERR;
-    tokens[i + 1].type = TOKEN_WORD_IGN;
+    tokens[j].type = TOKEN_WORD_IGN;
     if (tokens[i].word[1])
-        return parse_heredoc(tokens[i + 1].word);
-    redirect = open(tokens[i + 1].word, O_RDONLY);
+        return parse_heredoc(tokens[j].word);
+    redirect = open(tokens[j].word, O_RDONLY);
     if (redirect == -1)
-        return my_perror(tokens[i + 1].word), FD_ERR;
+        return my_perror(tokens[j].word), FD_ERR;
     return move_fd_with_copy(redirect, 0);
 }

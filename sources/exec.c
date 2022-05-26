@@ -59,7 +59,7 @@ int builtin_exec(struct process *process)
     }
     path = get_path(args[1]);
     if (!path) {
-        my_puterr(args[0]);
+        my_puterr(args[1]);
         my_puterr(": Command not found.\n");
         return 1;
     }

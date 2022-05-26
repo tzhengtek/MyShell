@@ -8,6 +8,7 @@
 #pragma once
 
 #include <stdbool.h>
+#include <limits.h>
 
 #define FD_NONE -2
 #define FD_ERR -1
@@ -31,6 +32,10 @@ enum lex_token_type {
     TOKEN_WORD_IGN,
     /// Current word is a variable
     TOKEN_VAR,
+    /// Token is a word separator, aka whitespace
+    TOKEN_SPACE,
+    /// Token is an escaped char ( \ + one char)
+    TOKEN_ESCAPED,
 };
 
 struct lex_status {
@@ -55,6 +60,40 @@ struct lex_dynarray {
     struct lex_token *array;
     int capacity;
     int size;
+};
+
+enum lex_validity {
+    /// This char is always invalid in this token
+    LEX_INVALID,
+    /// LEX_ACTIONS should be consulted for action
+    LEX_MAYBE,
+    /// This char must be captured by this token
+    LEX_ALWAYS,
+};
+
+struct lex_action {
+    enum {
+        /// Default, part of the word
+        ACTION_NONE,
+        /// Commit the current word, switch to new token type
+        COMMIT_SWITCH,
+        /// Commit if the current word isn't the same type, then switch
+        COMMIT_DIFF_SWITCH,
+    } action;
+    enum lex_token_type type;
+};
+
+static struct lex_action const LEX_ACTIONS[UCHAR_MAX] = {
+    ['<'] = { COMMIT_DIFF_SWITCH, TOKEN_REDIRECT },
+    ['>'] = { COMMIT_DIFF_SWITCH, TOKEN_REDIRECT },
+    ['$'] = { COMMIT_SWITCH, TOKEN_VAR },
+    ['\\'] = { COMMIT_SWITCH, TOKEN_ESCAPED },
+    [' '] = { COMMIT_DIFF_SWITCH, TOKEN_SPACE },
+    ['\t'] = { COMMIT_DIFF_SWITCH, TOKEN_SPACE },
+    ['\n'] = { COMMIT_DIFF_SWITCH, TOKEN_SPACE },
+    [';'] = { COMMIT_SWITCH, TOKEN_SINOP },
+    ['&'] = { COMMIT_DIFF_SWITCH, TOKEN_SINOP },
+    ['|'] = { COMMIT_DIFF_SWITCH, TOKEN_SINOP },
 };
 
 struct loc_var;

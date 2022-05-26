@@ -27,7 +27,6 @@ static char *create_time_value(int hour, int min)
 
 static char *get_command_history(char *number, char *time, char *clean_cmd)
 {
-    int size = 0;
     char *history = NULL;
     char tab_number[5] = "    ";
 

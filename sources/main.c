@@ -9,6 +9,7 @@
 #include "mysh.h"
 #include "lex.h"
 #include "history.h"
+#include "cleanup.h"
 #include <signal.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -16,35 +17,41 @@
 
 FILE *fd_history;
 
-static void free_tokens(struct lex_token *tokens)
+static void free_tokens(struct lex_token **_tokens)
 {
+    struct lex_token *tokens = *_tokens;
+
+    if (tokens == NULL)
+        return;
     for (int i = 0; tokens[i].word; i++)
         free(tokens[i].word);
     free(tokens);
 }
 
-bool mainloop
-(int *laststatus, struct tab_var *tab, struct stock *stock)
+static void free_local_vars(struct tab_var tab)
 {
-    char *line = NULL;
+    for (int i = 0; i < tab.size; i++) {
+        free(tab.vars[i].name);
+        free(tab.vars[i].value);
+    }
+    free(tab.vars);
+}
+
+bool mainloop(int *laststatus, struct tab_var *tab, struct stock *stock)
+{
+    AUTOFREE char *line = NULL;
     size_t linesize = 0;
     bool ret;
-    struct lex_token *tokens;
-    if (isatty(0))
+    __attribute__((cleanup(free_tokens))) struct lex_token *tokens = NULL;
+
+    if (isatty_advanced(0, false))
         my_putstr("$> ");
     ret = getline(&line, &linesize, stdin) != -1;
     if (ret) {
         line = history_command(stock, line);
         tokens = lex_line(line);
-        if (handle_replacements(tokens, laststatus, *tab)) {
-            free(line);
-            free_tokens(tokens);
-            return ret;
-        }
         parse_exec_tokens(tokens, laststatus, -1, tab);
-        free_tokens(tokens);
     }
-    free(line);
     return ret;
 }
 
@@ -58,9 +65,11 @@ int main(void)
     get_history(&stock);
     signal(SIGINT, SIG_IGN);
     signal(SIGQUIT, SIG_IGN);
+    read_config_file(&tab, &laststatus, &stock);
     while (mainloop(&laststatus, &tab, &stock));
     if (isatty(0))
         my_putstr("exit\n");
     free_close_history(stock);
+    free_local_vars(tab);
     return laststatus;
 }
