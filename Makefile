@@ -10,7 +10,7 @@ SRC_ALL		=	lex/replacements env path my_perror \
 				lex/dynarray lex/lex		\
 				lex/get_args_from_tokens	\
 				builtins/set builtins/unset	\
-				history/int_to_char history/str_to_array history/epurstr \
+				history/str_to_array history/epurstr \
 				history/history history/write_history history/utils
 
 SRC_NT		=	main exec print_status \
@@ -31,7 +31,7 @@ OBJ_EXEC	=	$(SRC_EXEC:%=obj/%.o)
 OBJ_TEST	=	$(SRC_TEST:%=obj/tests/%.o) $(SRC_ALL:%=obj/%.g.o)
 
 CFLAGS		=
-CPPFLAGS	=	-iquote include -Wall -Wextra
+CPPFLAGS	=	-iquote include -Wall -Wextra -g
 
 LIBMY		=	lib/libmy.a
 

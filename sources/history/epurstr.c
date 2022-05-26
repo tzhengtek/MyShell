@@ -1,6 +1,6 @@
 /*
 ** EPITECH PROJECT, 2022
-** epurstr.c
+** minishell
 ** File description:
 ** epurstr
 */
@@ -55,7 +55,7 @@ static int check_clean_str(char *src, char *clean_str, int index, int i)
 char *epurstr(char *src)
 {
     int size = epurstr_size(src);
-    char *clean_str = malloc(sizeof(char) * (size + 1));
+    char *clean_str = malloc(sizeof(char[size + 1]));
     int i = 0;
     int index = 0;
 

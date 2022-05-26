@@ -1,6 +1,6 @@
 /*
 ** EPITECH PROJECT, 2022
-** str_to_array.c
+** minishell
 ** File description:
 ** str_to_array
 */

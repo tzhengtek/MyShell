@@ -1,6 +1,6 @@
 /*
 ** EPITECH PROJECT, 2022
-** utils.c
+** minishell
 ** File description:
 ** utils
 */

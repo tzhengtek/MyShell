@@ -14,6 +14,8 @@
 #include <unistd.h>
 #include <fcntl.h>
 
+FILE *fd_history;
+
 static void free_tokens(struct lex_token *tokens)
 {
     for (int i = 0; tokens[i].word; i++)
@@ -22,18 +24,17 @@ static void free_tokens(struct lex_token *tokens)
 }
 
 bool mainloop
-(int *laststatus, struct tab_var *tab, stock_t *stock, FILE *fd_history)
+(int *laststatus, struct tab_var *tab, struct stock *stock)
 {
     char *line = NULL;
     size_t linesize = 0;
     bool ret;
     struct lex_token *tokens;
-
     if (isatty(0))
         my_putstr("$> ");
     ret = getline(&line, &linesize, stdin) != -1;
     if (ret) {
-        line = history_command(stock, fd_history, line);
+        line = history_command(stock, line);
         tokens = lex_line(line);
         if (handle_replacements(tokens, laststatus, *tab)) {
             free(line);
@@ -51,14 +52,15 @@ int main(void)
 {
     int laststatus = 0;
     struct tab_var tab = {NULL, 0};
-    FILE *fd_history = fopen(history, "a+");
-    stock_t *stock = get_history(fd_history);
+    struct stock stock;
 
+    fd_history = fopen(".history", "a+");
+    get_history(&stock);
     signal(SIGINT, SIG_IGN);
     signal(SIGQUIT, SIG_IGN);
-    while (mainloop(&laststatus, &tab, stock, fd_history));
+    while (mainloop(&laststatus, &tab, &stock));
     if (isatty(0))
         my_putstr("exit\n");
-    free_close_history(fd_history, stock);
+    free_close_history(stock);
     return laststatus;
 }
