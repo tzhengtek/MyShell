@@ -36,30 +36,40 @@ enum lex_token_type {
     TOKEN_SPACE,
     /// Token is an escaped char ( \ + one char)
     TOKEN_ESCAPED,
-};
-
-struct lex_status {
-    /// The whole line we are lexing
-    char *line;
-    /// The result array
-    struct lex_dynarray *result;
-    /// The current offset we're at
-    int offset;
-    /// The start of the current word
-    int word_start;
-    /// The type of the current word
-    enum lex_token_type currtype;
-};
-
-struct lex_token {
-    char *word;
-    enum lex_token_type type;
+    /// Token is a parenthesis-enclosed expression (contains subtokens)
+    TOKEN_PARENTHESES,
 };
 
 struct lex_dynarray {
     struct lex_token *array;
     int capacity;
     int size;
+};
+
+struct lex_token {
+    /// a copy of the word
+    char *word;
+    /// the type of this token
+    enum lex_token_type type;
+    /// the offset from the start of the line for this token
+    int index;
+    /// the children of this token
+    struct lex_dynarray children;
+    /// the parent of this token
+    struct lex_token *parent;
+};
+
+struct lex_status {
+    /// The whole line we are lexing
+    char *line;
+    /// The root of this tree
+    struct lex_dynarray *root;
+    /// Where we insert new tokens
+    struct lex_dynarray *position;
+    /// The current offset we're at
+    int offset;
+    /// The current word (its `word` is not set!)
+    struct lex_token curr;
 };
 
 enum lex_validity {
@@ -79,6 +89,12 @@ struct lex_action {
         COMMIT_SWITCH,
         /// Commit if the current word isn't the same type, then switch
         COMMIT_DIFF_SWITCH,
+        /// Commit the current word, switch and enter it
+        /// Next tokens are children of the current token
+        COMMIT_SWITCH_ENTER,
+        /// Commit current and parent word, and exit it
+        /// Next tokens are siblings of the parent token
+        COMMIT_EXIT,
     } action;
     enum lex_token_type type;
 };
@@ -94,13 +110,15 @@ static struct lex_action const LEX_ACTIONS[UCHAR_MAX] = {
     [';'] = { COMMIT_SWITCH, TOKEN_SINOP },
     ['&'] = { COMMIT_DIFF_SWITCH, TOKEN_SINOP },
     ['|'] = { COMMIT_DIFF_SWITCH, TOKEN_SINOP },
+    ['('] = { COMMIT_SWITCH_ENTER, TOKEN_PARENTHESES },
+    [')'] = { COMMIT_EXIT, TOKEN_PARENTHESES },
 };
 
 struct loc_var;
 struct tab_var;
 
 void dynarray_init(struct lex_dynarray *array);
-void dynarray_append(struct lex_dynarray *array, struct lex_token value);
+void dynarray_append(struct lex_dynarray *array, struct lex_token *value);
 
 void debug_print_tokens(struct lex_token *list);
 struct lex_token *lex_line(char *line);
