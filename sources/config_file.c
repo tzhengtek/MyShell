@@ -30,7 +30,7 @@ void read_config_file(struct tab_var *tab, int *laststatus)
     stdin = file;
     if (file == NULL)
         return;
-    while(mainloop(laststatus, tab));
+    while (mainloop(laststatus, tab));
     stdin = true_stdin;
     fclose(file);
 }
