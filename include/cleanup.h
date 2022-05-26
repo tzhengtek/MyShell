@@ -16,11 +16,3 @@ static inline void autocleanup_free(void *val)
 }
 
 #define AUTOFREE __attribute__((cleanup(autocleanup_free)))
-
-static inline void autocleanup_close(int *val)
-{
-    if (*val != -1)
-        close(*val);
-}
-
-#define AUTOCLOSE __attribute__((cleanup(autocleanup_close)))

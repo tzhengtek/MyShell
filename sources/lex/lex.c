@@ -27,59 +27,55 @@ void commit_word(struct lex_status *status)
     status->word_start = status->offset;
 }
 
-bool valid_in_curr_word(struct lex_status *status)
+enum lex_validity valid_in_curr_word(struct lex_status *status)
 {
     char c = status->line[status->offset];
 
     if (status->currtype == TOKEN_REDIRECT)
         return (status->offset - status->word_start == 1
-                && c == status->line[status->offset - 1]);
+                && c == status->line[status->offset - 1]) * LEX_MAYBE;
     if (status->currtype == TOKEN_SINOP &&
         !((c == '|' && status->line[status->word_start] == '|') ||
         (c == '&' && status->line[status->word_start] == '&')))
-        return false;
+        return LEX_INVALID;
     if (status->currtype == TOKEN_VAR)
-        return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+        return ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
             (c >= '0' && c <= '9') || c == '_' ||
-            c == '?' || c == '#' || c == '@';
+                c == '?' || c == '#' || c == '@') * LEX_ALWAYS;
     if (status->currtype == TOKEN_SPACE)
-        return (c == ' ' || c == '\t' || c == '\n');
+        return (c == ' ' || c == '\t' || c == '\n') * LEX_ALWAYS;
     if (status->currtype == TOKEN_ESCAPED)
-        return status->offset - status->word_start == 1;
-    return true;
+        return (status->offset - status->word_start == 1) * LEX_ALWAYS;
+    return LEX_MAYBE;
 }
 
-static void find_token_type(struct lex_status *status, char c)
+static void find_token_type(struct lex_status *status, unsigned char c)
 {
-    if (c == '>' || c == '<') {
-        if (status->currtype != TOKEN_REDIRECT)
-            commit_word(status);
-        status->currtype = TOKEN_REDIRECT;
-    }
-    if (c == '|' || c == ';' || c == '&') {
-        if (!((c == '|' && status->line[status->word_start] == '|') ||
-            (c == '&' && status->line[status->word_start] == '&')))
-            commit_word(status);
-        status->currtype = TOKEN_SINOP;
-    }
-    if (c == '$' || c == '\\') {
+    struct lex_action action = LEX_ACTIONS[c];
+
+    switch (action.action) {
+    case ACTION_NONE:
+        break;
+    case COMMIT_SWITCH:
         commit_word(status);
-        status->currtype = c == '$' ? TOKEN_VAR : TOKEN_ESCAPED;
-    }
-    if ((c == ' ' || c == '\t' || c == '\n')
-        && status->currtype != TOKEN_SPACE) {
-        commit_word(status);
-        status->currtype = TOKEN_SPACE;
+        status->currtype = action.type;
+        break;
+    case COMMIT_DIFF_SWITCH:
+        if (status->currtype != action.type)
+            commit_word(status);
+        status->currtype = action.type;
+        break;
     }
 }
 
 void handle_char(struct lex_status *status)
 {
     char c = status->line[status->offset];
+    enum lex_validity valid = valid_in_curr_word(status);
 
-    if (!valid_in_curr_word(status))
+    if (valid == LEX_INVALID)
         commit_word(status);
-    if (status->currtype != TOKEN_ESCAPED)
+    if (valid != LEX_ALWAYS)
         find_token_type(status, c);
     if (status->currtype == TOKEN_START)
         status->currtype = TOKEN_WORD;
