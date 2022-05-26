@@ -22,7 +22,7 @@
 #define T_GO_RIGHT "\033[1C"
 
 int get_user_input(char **line);
-int special_case(char c, char *line, int *len);
+int special_case(char c, char **line, int *len);
 void inset_char(char **line, int *len, char c);
 int delete_char(char *line, int *len);
 void set_shell_settings(struct termios *oldt,

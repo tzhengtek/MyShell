@@ -21,7 +21,7 @@ int get_user_input(char **line)
     my_putstr("$> ");
     while (1) {
         c = getchar();
-        status = special_case(c, *line, &len);
+        status = special_case(c, line, &len);
         if (status == CASE_CONTINUE)
             continue;
         if (status == CASE_END)
