@@ -9,29 +9,30 @@
 
 #include "my.h"
 
-static void option_left(char *line, int *len)
+static int option_left(const char *line, int *len)
 {
     if (*len == 0)
-        return;
+        return 0;
     printf("\033[1D");
     *len -= 1;
-    while (line[*len - 1] != ' ' && *len != 0) {
+    while (*len != 0 && line[*len - 1] != ' ') {
         printf("\033[1D");
         *len -= 1;
     }
+    return 0;
 }
 
-static void option_right(char *line, int *len)
+static int option_right(const char *line, int *len)
 {
     int line_len = my_strlen(line);
 
     if (line_len == *len)
-        return;
+        return 0;
     printf("\033[1C");
     *len += 1;
     while (line[*len + 1] != ' ') {
         if (*len == line_len)
-            return;
+            return 0;
         printf("\033[1C");
         *len += 1;
     }
@@ -39,30 +40,42 @@ static void option_right(char *line, int *len)
     *len += 1;
     printf("\033[1C");
     *len += 1;
+    return 0;
 }
 
-void move_cursor(char *line, int *len)
+static int move_cursor_left(int *len)
+{
+    if (*len == 0)
+        return 0;
+    (*len) -= 1;
+    printf("\033[1D");
+    return 0;
+}
+
+static int move_cursor_right(const char *line, int *len)
+{
+    if (line == NULL || *len == my_strlen(line))
+        return 0;
+    (*len) += 1;
+    printf("\033[1C");
+    return 0;
+}
+
+int move_cursor(const char *line, int *len)
 {
     char n1 = getchar();
     char n2;
 
     if (n1 == 'b')
-        option_left(line, len);
+        return option_left(line, len);
     if (n1 == 'f')
-        option_right(line, len);
+        return option_right(line, len);
     if (n1 != '[')
-        return;
+        return 0;
     n2 = getchar();
-    if (n2 == 'D') {
-        if (*len == 0)
-            return;
-        (*len) -= 1;
-        printf("\033[1D");
-    }
-    if (n2 == 'C') {
-        if (line == NULL || *len == my_strlen(line))
-            return;
-        (*len) += 1;
-        printf("\033[1C");
-    }
+    if (n2 == 'D')
+        return move_cursor_left(len);
+    if (n2 == 'C')
+        return move_cursor_right(line, len);
+    return 0;
 }

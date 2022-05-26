@@ -9,14 +9,13 @@
 #include "mysh.h"
 #include "lex.h"
 #include "cleanup.h"
+#include "get_user_input.h"
 
 #include <termios.h>
 #include <signal.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <stdio.h>
-
-int get_user_input(char **line);
 
 static void free_tokens(struct lex_token **_tokens)
 {
@@ -46,11 +45,9 @@ bool mainloop(int *laststatus, struct tab_var *tab)
     __attribute__((cleanup(free_tokens))) struct lex_token *tokens = NULL;
 
     if (isatty(0)) {
-        if (get_user_input(&line)) {
-            free(line);
+        if (get_user_input(&line))
             return false;
-        }
-        ret = 1; // have to change
+        ret = true;
     } else {
         ret = getline(&line, &linesize, stdin) != -1;
     }
@@ -65,20 +62,16 @@ int main(void)
 {
     int laststatus = 0;
     struct tab_var tab = {NULL, 0};
+    static struct termios oldt;
+    static struct termios newt;
 
-    static struct termios oldt, newt;
-    tcgetattr( STDIN_FILENO, &oldt);
-    newt = oldt;
-    newt.c_lflag |= ~(ICANON);
-    newt.c_lflag |= ~(ECHO);
-    tcsetattr( STDIN_FILENO, TCSANOW, &newt);
-
+    set_shell_settings(&oldt, &newt);
     signal(SIGINT, SIG_IGN);
     signal(SIGQUIT, SIG_IGN);
     while (mainloop(&laststatus, &tab));
     if (isatty(0))
         my_putstr("exit\n");
     free_local_vars(tab);
-    tcsetattr( STDIN_FILENO, TCSANOW, &oldt);
+    tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
     return laststatus;
 }
