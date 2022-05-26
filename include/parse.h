@@ -7,6 +7,8 @@
 
 #pragma once
 
+#include <stdbool.h>
+
 #define FD_NONE -2
 #define FD_ERR -1
 
@@ -28,6 +30,10 @@ void restore_redirected(int stdout, int stdin);
 
 int handle_replacements(struct lex_token *tokens, int *laststatus,
     struct tab_var tab);
+
+int find_inst_end(struct lex_token *tokens);
+void skip_command(struct lex_token *token, int *end, int *laststatus);
+bool is_token_arr_empty(struct lex_token *tokens, int end);
 
 char **get_args_from_tokens(struct lex_token *tokens, int end);
 void parse_exec_tokens(struct lex_token *tokens, int *laststatus,

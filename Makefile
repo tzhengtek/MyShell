@@ -5,7 +5,7 @@
 ## Make nice stuff
 ##
 
-SRC_ALL		=	env path my_perror			 \
+SRC_ALL		=	env path my_perror			\
 				builtins/cd builtins/env	\
 				lex/dynarray lex/lex		\
 				lex/free					\
@@ -13,6 +13,7 @@ SRC_ALL		=	env path my_perror			 \
 				lex/valid_in_curr_word		\
 				parse/get_args_from_tokens	\
 				parse/separators			\
+				parse/find_inst_end			\
 				parse/parse					\
 				parse/pipe					\
 				parse/replacements 			\

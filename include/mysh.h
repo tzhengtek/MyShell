@@ -49,6 +49,3 @@ char *my_getvar(const char *name, struct tab_var tab);
 
 void display_local_variable(struct tab_var tab);
 int is_defined(const char *name, struct tab_var tab);
-
-int find_inst_end(struct lex_token *tokens);
-void skip_command(struct lex_token *token, int *end, int *laststatus);

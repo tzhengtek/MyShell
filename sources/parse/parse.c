@@ -13,24 +13,6 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-int find_inst_end(struct lex_token *tokens)
-{
-    int i = 0;
-
-    while (!(tokens[i].word == NULL || tokens[i].type == TOKEN_SINOP))
-        i++;
-    return i;
-}
-
-static bool is_empty(struct lex_token *tokens, int end)
-{
-    for (int i = 0; i < end; i++) {
-        if (tokens[i].type == TOKEN_WORD)
-            return false;
-    }
-    return true;
-}
-
 static bool check_proc_errors(struct lex_token *tokens, struct process *out,
     bool piped)
 {
@@ -42,7 +24,7 @@ static bool check_proc_errors(struct lex_token *tokens, struct process *out,
         return my_puterr(ERR_AMB_OUT), 1;
     if (out->stdin != FD_NONE && piped)
         return my_puterr(ERR_AMB_IN), 1;
-    if (is_empty(tokens, end) && (out->background || piped
+    if (is_token_arr_empty(tokens, end) && (out->background || piped
         || out->stdin != FD_NONE || out->stdout != FD_NONE))
         return my_puterr(ERR_NULL_CMD), 1;
     return 0;
