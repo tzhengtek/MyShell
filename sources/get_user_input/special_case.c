@@ -15,11 +15,11 @@ static int command_left(int *len)
     int cursor_pos = get_cursor_pos_x();
 
     while (cursor_pos != 4) {
-        printf("\033[1D");
+        printf(T_GO_LEFT);
         cursor_pos--;
     }
     (*len) = 0;
-    return 0;
+    return CASE_CONTINUE;
 }
 
 static int command_right(const char *line, int *len)
@@ -31,24 +31,24 @@ static int command_right(const char *line, int *len)
         cursor_pos++;
     }
     *len = my_strlen(line);
-    return 0;
+    return CASE_CONTINUE;
 }
 
 int special_case(char c, char *line, int *len)
 {
-    if (c == 1)
+    if (c == MY_KEY_COMMAND_LEFT)
         return command_left(len);
-    if (c == 5)
+    if (c == MY_KEY_COMMAND_RIGHT)
         return command_right(line, len);
-    if (c == 127)
+    if (c == MY_KEY_DELETE)
         return delete_char(line, len);
-    if (c == 033)
+    if (c == MY_KEY_ESC)
         return move_cursor(line, len);
     if (c == EOF)
-        return 1;
-    if (c == 13) {
+        return CASE_END;
+    if (c == MY_KEY_ENTER) {
         printf("\n");
-        return 2;
+        return CASE_STOP;
     }
-    return 3;
+    return CASE_SUCCESS;
 }

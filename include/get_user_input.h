@@ -9,6 +9,19 @@
 
 #include <termios.h>
 
+#define CASE_CONTINUE 0
+#define CASE_END 1
+#define CASE_STOP 2
+#define CASE_SUCCESS 3
+#define MY_KEY_COMMAND_LEFT 1
+#define MY_KEY_COMMAND_RIGHT 5
+#define MY_KEY_DELETE 127
+#define MY_KEY_ESC 033
+#define MY_KEY_ENTER 13
+#define T_GO_LEFT "\033[1D"
+#define T_GO_RIGHT "\033[1C"
+
+
 int get_user_input(char **line);
 int special_case(char c, char *line, int *len);
 void inset_char(char **line, int *len, char c);
@@ -16,4 +29,4 @@ int delete_char(char *line, int *len);
 void set_shell_settings(struct termios *oldt,
     struct termios *newt);
 int get_cursor_pos_x(void);
-int move_cursor(char *line, int *len);
+int move_cursor(const char *line, int *len);

@@ -22,11 +22,11 @@ int get_user_input(char **line)
     while (1) {
         c = getchar();
         status = special_case(c, *line, &len);
-        if (status == 0)
+        if (status == CASE_CONTINUE)
             continue;
-        if (status == 1)
+        if (status == CASE_END)
             return 1;
-        if (status == 2)
+        if (status == CASE_STOP)
             break;
         inset_char(line, &len, c);
     }

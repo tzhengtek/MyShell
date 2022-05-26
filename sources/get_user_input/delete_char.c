@@ -9,6 +9,7 @@
 #include <stdbool.h>
 
 #include "my.h"
+#include "get_user_input.h"
 
 void delete_end(char *line, int *len)
 {
@@ -38,11 +39,11 @@ void delete_middle(char *line, int *len)
 int delete_char(char *line, int *len)
 {
     if (*len == 0)
-        return 0;
+        return CASE_CONTINUE;
     if (*len == my_strlen(line)) {
         delete_end(line, len);
     } else {
         delete_middle(line, len);
     }
-    return 0;
+    return CASE_CONTINUE;
 }
