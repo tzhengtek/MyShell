@@ -126,6 +126,10 @@ void dynarray_append(struct lex_dynarray *array, struct lex_token *value);
 void debug_print_tokens(struct lex_token *list);
 struct lex_token *lex_line(char *line);
 
+void commit_word(struct lex_status *status);
+enum lex_validity valid_in_curr_word(struct lex_status *status);
+void find_token_type(struct lex_status *status, unsigned char c);
+
 void move_fd(int from, int to);
 int move_fd_with_copy(int from, int to);
 
