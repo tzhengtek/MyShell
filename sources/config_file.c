@@ -12,11 +12,11 @@
 
 bool isatty_advanced(int fd, bool init)
 {
-    static long stdin_stock = 0;
+    static FILE *stdin_stock = 0;
 
     if (init)
-        stdin_stock = (long) stdin;
-    else if (isatty(fd) && (long) stdin == stdin_stock)
+        stdin_stock = stdin;
+    else if (isatty(fd) && stdin == stdin_stock)
         return true;
     return false;
 }
