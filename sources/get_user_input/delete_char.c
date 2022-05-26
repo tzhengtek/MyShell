@@ -15,9 +15,9 @@ void delete_end(char *line, int *len)
 {
     line[*len - 1] = '\0';
     *len -= 1;
-    printf("\033[1D");
+    printf(T_GO_LEFT);
     printf(" ");
-    printf("\033[1D");
+    printf(T_GO_LEFT);
 }
 
 void delete_middle(char *line, int *len)
@@ -29,7 +29,7 @@ void delete_middle(char *line, int *len)
         line[line_len - move_num - 1 + i] = line[line_len - move_num + i];
     line[line_len - 1] = '\0';
     *len -= 1;
-    printf("\033[1D");
+    printf(T_GO_LEFT);
     for (int i = 0; i < move_num; i++)
         printf("%c", line[line_len - move_num + i - 1]);
     printf(" ");

@@ -13,7 +13,7 @@
 void inset_end(char **line, int *len, char c)
 {
     printf("%c", c);
-    *line = realloc(*line, sizeof(char) * (*len + 2));
+    *line = realloc(*line, sizeof(char[*len + 2]));
     (*line)[*len] = c;
     (*line)[*len + 1] = '\0';
     *len = my_strlen(*line);

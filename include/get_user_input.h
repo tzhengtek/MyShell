@@ -21,7 +21,6 @@
 #define T_GO_LEFT "\033[1D"
 #define T_GO_RIGHT "\033[1C"
 
-
 int get_user_input(char **line);
 int special_case(char c, char *line, int *len);
 void inset_char(char **line, int *len, char c);

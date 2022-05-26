@@ -27,7 +27,7 @@ static int command_right(const char *line, int *len)
     int cursor_pos = get_cursor_pos_x();
 
     while (cursor_pos != (4 + my_strlen(line))) {
-        printf("\033[1C");
+        printf(T_GO_RIGHT);
         cursor_pos++;
     }
     *len = my_strlen(line);
