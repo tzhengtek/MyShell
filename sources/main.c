@@ -42,7 +42,7 @@ bool mainloop(int *laststatus, struct tab_var *tab)
     bool ret;
     __attribute__((cleanup(free_tokens))) struct lex_token *tokens = NULL;
 
-    if (isatty(0))
+    if (isatty_advanced(0, false))
         my_putstr("$> ");
     ret = getline(&line, &linesize, stdin) != -1;
     if (ret) {
@@ -59,6 +59,7 @@ int main(void)
 
     signal(SIGINT, SIG_IGN);
     signal(SIGQUIT, SIG_IGN);
+    read_config_file(&tab, &laststatus);
     while (mainloop(&laststatus, &tab));
     if (isatty(0))
         my_putstr("exit\n");

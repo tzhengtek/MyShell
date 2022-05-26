@@ -8,6 +8,7 @@
 #pragma once
 
 #include <stdbool.h>
+#include <stdio.h>
 
 extern char **environ;
 
@@ -52,3 +53,7 @@ int is_defined(const char *name, struct tab_var tab);
 
 int find_inst_end(struct lex_token *tokens);
 void skip_command(struct lex_token *token, int *end, int *laststatus);
+
+bool mainloop(int *laststatus, struct tab_var *tab);
+void read_config_file(struct tab_var *tab, int *laststatus);
+bool isatty_advanced(int fd, bool init);
