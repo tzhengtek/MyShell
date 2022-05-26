@@ -42,9 +42,8 @@ bool mainloop(int *laststatus, struct tab_var *tab, FILE *file)
     bool ret;
     __attribute__((cleanup(free_tokens))) struct lex_token *tokens = NULL;
 
-    if (isatty(0) && file == stdin) {
+    if (isatty(0) && file == stdin)
         my_putstr("$> ");
-    }
     ret = getline(&line, &linesize, file) != -1;
     if (ret) {
         tokens = lex_line(line);
