@@ -9,6 +9,7 @@
 #include "mysh.h"
 #include "lex.h"
 #include "cleanup.h"
+#include "parse.h"
 
 #include <signal.h>
 #include <stdlib.h>
