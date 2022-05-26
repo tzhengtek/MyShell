@@ -31,6 +31,8 @@ static void commit_exit(struct lex_status *status)
         my_puterr("Too many )'s.\n");
         return;
     }
+    dynarray_append(status->position,
+        &(struct lex_token) { NULL, 0, status->offset, {0}, NULL });
     status->curr.parent->word = strndup(
         status->line + status->curr.parent->index,
         status->offset + 1 - status->curr.parent->index);

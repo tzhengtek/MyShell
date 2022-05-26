@@ -27,3 +27,17 @@ bool is_token_arr_empty(struct lex_token *tokens, int end)
     }
     return true;
 }
+
+struct lex_token *has_single_token(struct lex_token *tokens, int end)
+{
+    struct lex_token *only = NULL;
+
+    for (int i = 0; i < end; i++) {
+        if (tokens[i].type == TOKEN_SPACE)
+            continue;
+        if (only)
+            return NULL;
+        only = &tokens[i];
+    }
+    return only;
+}

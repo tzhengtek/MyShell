@@ -34,6 +34,7 @@ int handle_replacements(struct lex_token *tokens, int *laststatus,
 int find_inst_end(struct lex_token *tokens);
 void skip_command(struct lex_token *token, int *end, int *laststatus);
 bool is_token_arr_empty(struct lex_token *tokens, int end);
+struct lex_token *has_single_token(struct lex_token *tokens, int end);
 
 char **get_args_from_tokens(struct lex_token *tokens, int end);
 void parse_exec_tokens(struct lex_token *tokens, int *laststatus,
