@@ -16,7 +16,8 @@ SRC_NT		=	main exec print_status \
 				builtins/exit builtins/clear	\
 				lex/parse pipe fd lex/debug_token \
 				get_user_input/get_user_input get_user_input/special_case \
-				get_user_input/delete_char get_user_input/insert_char\
+				get_user_input/delete_char get_user_input/insert_char \
+				get_user_input/move_cursor \
 
 SRC_TEST	=	test_replacements	\
 				test_my_perror		\

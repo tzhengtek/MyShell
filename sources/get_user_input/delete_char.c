@@ -6,11 +6,27 @@
 */
 
 #include <stdio.h>
+#include <stdbool.h>
 
 #include "my.h"
 
+// bool delete_tab(char *line, int *len)
+// {
+//     int cursor_pos;
+
+//     if (line[*len - 1] != '\t')
+//         return false;
+//     cursor_pos = get_cursor_pos_x();
+//     printf("\n");
+//     printf("cursor_pos\t: %d\n", cursor_pos);
+//     printf("cursor_pos\t: %d\n", *len);
+//     return true;
+// }
+
 void delete_end(char *line, int *len)
 {
+    // if (delete_tab(line, len))
+    //     return;
     line[*len - 1] = '\0';
     *len -= 1;
     printf("\033[1D");
