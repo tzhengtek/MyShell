@@ -35,16 +35,17 @@ static void free_local_vars(struct tab_var tab)
     free(tab.vars);
 }
 
-bool mainloop(int *laststatus, struct tab_var *tab)
+bool mainloop(int *laststatus, struct tab_var *tab, FILE *file)
 {
     AUTOFREE char *line = NULL;
     size_t linesize = 0;
     bool ret;
     __attribute__((cleanup(free_tokens))) struct lex_token *tokens = NULL;
 
-    if (isatty(0))
+    if (isatty(0) && file == stdin) {
         my_putstr("$> ");
-    ret = getline(&line, &linesize, stdin) != -1;
+    }
+    ret = getline(&line, &linesize, file) != -1;
     if (ret) {
         tokens = lex_line(line);
         if (handle_replacements(tokens, laststatus, *tab))
@@ -61,7 +62,8 @@ int main(void)
 
     signal(SIGINT, SIG_IGN);
     signal(SIGQUIT, SIG_IGN);
-    while (mainloop(&laststatus, &tab));
+    read_config_file(&tab, &laststatus);
+    while (mainloop(&laststatus, &tab, stdin));
     if (isatty(0))
         my_putstr("exit\n");
     free_local_vars(tab);
