@@ -38,6 +38,8 @@ enum lex_token_type {
     TOKEN_ESCAPED,
     /// Token is a parenthesis-enclosed expression (contains subtokens)
     TOKEN_PARENTHESES,
+    /// Token is errored
+    TOKEN_ERROR,
 };
 
 struct lex_dynarray {
@@ -70,6 +72,7 @@ struct lex_status {
     int offset;
     /// The current word (its `word` is not set!)
     struct lex_token curr;
+    bool errored;
 };
 
 enum lex_validity {
@@ -137,3 +140,5 @@ struct tab_var tab);
 char **get_args_from_tokens(struct lex_token *tokens, int end);
 void parse_exec_tokens(struct lex_token *tokens, int *laststatus,
     int stdin_restore, struct tab_var *tab);
+
+void free_tokens(struct lex_token **tokens);

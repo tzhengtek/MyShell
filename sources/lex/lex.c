@@ -76,6 +76,12 @@ static void find_token_type(struct lex_status *status, unsigned char c)
         break;
     case COMMIT_EXIT:
         commit_word(status);
+        if (status->curr.parent == NULL) {
+            status->curr.type = TOKEN_ERROR;
+            status->errored = true;
+            my_puterr("Too many )'s.\n");
+            break;
+        }
         status->curr.parent->word = strndup(
             status->line + status->curr.parent->index,
             status->offset + 1 - status->curr.parent->index);
@@ -105,21 +111,22 @@ void handle_char(struct lex_status *status)
 struct lex_token *lex_line(char *line)
 {
     struct lex_dynarray result;
-    struct lex_status status;
+    struct lex_status status = { line, &result, &result, 0, {0}, false };
 
     dynarray_init(&result);
-    status.line = line;
-    status.root = &result;
-    status.position = &result;
-    status.offset = 0;
-    status.curr.index = 0;
-    status.curr.type = TOKEN_START;
-    status.curr.children = (struct lex_dynarray) {0};
-    status.curr.parent = NULL;
-    for (status.offset = 0; status.line[status.offset]; status.offset++)
+    for (status.offset = 0; status.line[status.offset] && !status.errored;
+         status.offset++)
         handle_char(&status);
     commit_word(&status);
     dynarray_append(&result,
         &(struct lex_token) { NULL, 0, status.offset, {0}, NULL });
+    if (status.position != status.root) {
+        my_puterr("Too many ('s.\n");
+        status.errored = true;
+    }
+    if (status.errored) {
+        free_tokens(&result.array);
+        return NULL;
+    }
     return result.array;
 }

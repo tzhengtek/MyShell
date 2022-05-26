@@ -8,6 +8,7 @@
 SRC_ALL		=	lex/replacements env path my_perror \
 				builtins/cd builtins/env	\
 				lex/dynarray lex/lex		\
+				lex/free					\
 				lex/get_args_from_tokens	\
 				lex/separators				\
 				builtins/set builtins/unset	\
