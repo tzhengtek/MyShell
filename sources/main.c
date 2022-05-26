@@ -35,7 +35,19 @@ static void free_local_vars(struct tab_var tab)
     free(tab.vars);
 }
 
-bool mainloop(int *laststatus, struct tab_var *tab)
+static void free_aliases(struct tab_alias aliases)
+{
+    if (aliases.aliases == NULL)
+        return;
+
+    for (int i = 0; aliases.aliases[i].name != NULL; i++) {
+        free(aliases.aliases[i].name);
+        free(aliases.aliases[i].alias);
+    }
+    free(aliases.aliases);
+}
+
+bool mainloop(int *laststatus, struct tables *tabs)
 {
     AUTOFREE char *line = NULL;
     size_t linesize = 0;
@@ -47,7 +59,7 @@ bool mainloop(int *laststatus, struct tab_var *tab)
     ret = getline(&line, &linesize, stdin) != -1;
     if (ret) {
         tokens = lex_line(line);
-        parse_exec_tokens(tokens, laststatus, -1, tab);
+        parse_exec_tokens(tokens, laststatus, -1, tabs);
     }
     return ret;
 }
@@ -55,13 +67,14 @@ bool mainloop(int *laststatus, struct tab_var *tab)
 int main(void)
 {
     int laststatus = 0;
-    struct tab_var tab = {NULL, 0};
+    struct tables tabs = {{NULL, 0}, {NULL, 0}};
 
     signal(SIGINT, SIG_IGN);
     signal(SIGQUIT, SIG_IGN);
-    while (mainloop(&laststatus, &tab));
+    while (mainloop(&laststatus, &tabs));
     if (isatty(0))
         my_putstr("exit\n");
-    free_local_vars(tab);
+    free_local_vars(tabs.vars);
+    free_aliases(tabs.aliases);
     return laststatus;
 }

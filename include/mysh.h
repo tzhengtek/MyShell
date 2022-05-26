@@ -21,6 +21,21 @@ struct tab_var {
     int size;
 };
 
+struct alias {
+    char *name;
+    char *alias;
+};
+
+struct tab_alias {
+    struct alias *aliases;
+    int size;
+};
+
+struct tables {
+    struct tab_var vars;
+    struct tab_alias aliases;
+};
+
 struct process {
     char **words;
     int stdin;
@@ -28,6 +43,7 @@ struct process {
     int pipe[2];
     bool background;
     struct tab_var *tab;
+    struct tab_alias *aliases;
 };
 
 struct lex_token;
@@ -52,3 +68,5 @@ int is_defined(const char *name, struct tab_var tab);
 
 int find_inst_end(struct lex_token *tokens);
 void skip_command(struct lex_token *token, int *end, int *laststatus);
+
+int print_aliases(struct tab_alias *aliases);
