@@ -11,10 +11,10 @@
 
 static void get_one_command(char *cmd, struct history *history)
 {
-    char **array = str_to_array(cmd, " \n\t");
+    char **array = my_str_to_word_array(cmd);
 
     history->number = my_getnbr(array[0]);
-    history->command = my_strdup(array[2]);
+    history->command = epurstr(cmd);
     free_array(array);
 }
 

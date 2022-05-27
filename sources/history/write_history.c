@@ -25,7 +25,7 @@ static int get_power_number(int value)
 {
     int size = 1;
 
-    for (; value > 1; value /= 10)
+    for (; value > 0; value /= 10)
         size++;
     return size;
 }
@@ -33,11 +33,16 @@ static int get_power_number(int value)
 static char *get_command_history(int number, char *time, char *clean_cmd)
 {
     char *history = NULL;
+    char *tab = my_strdup("\0");
 
-    asprintf(&history, "%d    %s    %s\n", number, time, clean_cmd);
+    for (int i = get_power_number(number); i < 5; i++) {
+        tab = realloc(tab, sizeof(char[i]));
+        tab = my_strcat(tab, " ");
+    }
+    asprintf(&history, "%s%d    %s    %s\n", tab, number, time, clean_cmd);
+    free(tab);
     return history;
 }
-
 
 void write_history_parameter(char *line, struct stock *stock)
 {
