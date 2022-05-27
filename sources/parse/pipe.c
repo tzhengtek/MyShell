@@ -62,7 +62,7 @@ int heredoc_loop(int output, char *eof, char *line, size_t *allocsiz)
     char *strip;
     int linesiz;
 
-    if (isatty(0))
+    if (isatty_advanced(0, false))
         my_putstr("? ");
     linesiz = getline(&line, allocsiz, stdin);
     if (linesiz == -1)

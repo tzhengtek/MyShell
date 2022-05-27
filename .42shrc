@@ -1,0 +1,2 @@
+set shell=42sh
+setenv SHELL 42sh
