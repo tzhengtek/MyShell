@@ -32,11 +32,29 @@ static int handle_builtin_variable(
     return 0;
 }
 
+// a simplistic lexer, just for spaces and words
+void insert_variable_contents(struct lex_dynarray *dest, char *tmp)
+{
+    struct lex_status status = { tmp, dest, dest, 0, {0}, 0 };
+    bool is_space;
+
+    status.curr.type = TOKEN_WORD;
+    while (tmp[status.offset]) {
+        is_space = status.curr.type == TOKEN_SPACE;
+        if ((LEX_ACTIONS[(unsigned char) tmp[status.offset]].type
+            == TOKEN_SPACE) != is_space) {
+            commit_word(&status);
+            status.curr.type = is_space ? TOKEN_WORD : TOKEN_SPACE;
+        }
+        status.offset++;
+    }
+    commit_word(&status);
+}
+
 int handle_variable_replacements(
     struct lex_token const *token, int *laststatus,
     struct tab_var *tab, struct lex_dynarray *result)
 {
-    struct lex_token res = *token;
     AUTOFREE char *dup_arg = my_concat(2, token->word, "=");
     char *tmp;
 
@@ -44,13 +62,11 @@ int handle_variable_replacements(
         return 0;
     if ((tmp = my_getvar(token->word + 1, *tab)) ||
         (tmp = my_getenv(dup_arg + 1))) {
-        res.word = my_strdup(tmp);
+        insert_variable_contents(result, tmp);
+        return 0;
     } else {
         dprintf(2, "%s: Undefined variable.\n", token->word + 1);
         *laststatus = 1;
         return 1;
     }
-    res.type = TOKEN_WORD;
-    dynarray_append(result, &res);
-    return 0;
 }
