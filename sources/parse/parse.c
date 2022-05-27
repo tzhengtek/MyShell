@@ -54,20 +54,35 @@ static void parse_next(struct process *process, struct lex_token *tokens,
         move_fd(next_stdin, 0);
 }
 
+void exec_tokens(struct process *process, int *laststatus, int stdin_restore)
+{
+    int subs = subshell(process->tokens, stdin_restore, process->tab);
+
+    if (subs != -1) {
+        *laststatus = subs;
+        return;
+    }
+    for (int i = 0; process->tokens[i].word; i++) {
+        if (process->tokens[i].type == TOKEN_PARENTHESES) {
+            my_puterr("Badly placed ()'s.\n");
+            *laststatus = 1;
+            return;
+        }
+    }
+    exec(process, laststatus);
+}
+
 void parse_exec_tokens(struct lex_token *tokens, int *laststatus,
     int stdin_restore, struct tab_var *tab)
 {
     struct process process;
-    int subs;
 
     if (handle_replacements(tokens, laststatus, *tab))
         return;
     if (init_process(tokens, &process, stdin_restore >= 0, laststatus))
         return restore_redirected(process.stdout, process.stdin);
     process.tab = tab;
-    subs = subshell(tokens, stdin_restore, tab);
-    if (subs == -1)
-        exec(&process, laststatus);
+    exec_tokens(&process, laststatus, stdin_restore);
     free_array(process.words);
     restore_redirected(process.stdout, process.stdin);
     parse_next(&process, tokens, laststatus, tab);
