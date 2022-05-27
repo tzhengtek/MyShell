@@ -8,6 +8,7 @@
 #include "builtins_list.h"
 #include "my.h"
 #include "mysh.h"
+#include "parse.h"
 
 #include <signal.h>
 #include <stdio.h>

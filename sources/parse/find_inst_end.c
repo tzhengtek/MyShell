@@ -22,7 +22,8 @@ int find_inst_end(struct lex_token *tokens)
 bool is_token_arr_empty(struct lex_token *tokens, int end)
 {
     for (int i = 0; i < end; i++) {
-        if (tokens[i].type == TOKEN_WORD)
+        if (tokens[i].type == TOKEN_WORD
+            || tokens[i].type == TOKEN_PARENTHESES)
             return false;
     }
     return true;
@@ -33,7 +34,9 @@ struct lex_token *has_single_token(struct lex_token *tokens, int end)
     struct lex_token *only = NULL;
 
     for (int i = 0; i < end; i++) {
-        if (tokens[i].type == TOKEN_SPACE)
+        if (tokens[i].type == TOKEN_SPACE
+            || tokens[i].type == TOKEN_REDIRECT
+            || tokens[i].type == TOKEN_WORD_IGN)
             continue;
         if (only)
             return NULL;

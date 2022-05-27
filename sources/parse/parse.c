@@ -14,7 +14,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-int subshell(struct lex_token *tokens,
+static int subshell(struct lex_token *tokens,
     int stdin_restore, struct tab_var *tab)
 {
     int child_pid;
@@ -58,19 +58,17 @@ void parse_exec_tokens(struct lex_token *tokens, int *laststatus,
     int stdin_restore, struct tab_var *tab)
 {
     struct process process;
-    int subs = subshell(tokens, stdin_restore, tab);
+    int subs;
 
-    if (subs != -1) {
-        *laststatus = subs;
-    } else {
-        if (handle_replacements(tokens, laststatus, *tab))
-            return;
-        if (init_process(tokens, &process, stdin_restore >= 0, laststatus))
-            return restore_redirected(process.stdout, process.stdin);
-        process.tab = tab;
+    if (handle_replacements(tokens, laststatus, *tab))
+        return;
+    if (init_process(tokens, &process, stdin_restore >= 0, laststatus))
+        return restore_redirected(process.stdout, process.stdin);
+    process.tab = tab;
+    subs = subshell(tokens, stdin_restore, tab);
+    if (subs == -1)
         exec(&process, laststatus);
-        free_array(process.words);
-        restore_redirected(process.stdout, process.stdin);
-    }
+    free_array(process.words);
+    restore_redirected(process.stdout, process.stdin);
     parse_next(&process, tokens, laststatus, tab);
 }
