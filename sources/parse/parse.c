@@ -83,6 +83,7 @@ void parse_exec_tokens(struct lex_token *tokens, int *laststatus,
     if (init_process(tokens, &process, stdin_restore >= 0, laststatus))
         return restore_redirected(process.stdout, process.stdin);
     process.tab = tab;
+    process.laststatus = laststatus;
     exec_tokens(&process, laststatus, stdin_restore);
     free_array(process.words);
     restore_redirected(process.stdout, process.stdin);

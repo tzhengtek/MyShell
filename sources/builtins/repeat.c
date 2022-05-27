@@ -10,6 +10,7 @@
 #include <errno.h>
 #include "mysh.h"
 #include "lex.h"
+#include "parse.h"
 
 static char *concat_word_array(char **words)
 {
@@ -45,10 +46,9 @@ int builtin_repeat(struct process *process)
         return 1;
     }
     *process->laststatus = 0;
-    for (int i = 0; i < count; i++) {
-        line = concat_word_array(process->words + 2);
-        tokens = lex_line(line);
-        parse_exec_tokens(tokens, process->laststatus, -1, process->tab);
-    }
+    process->words += 2;
+    for (int i = 0; i < count; i++)
+        exec(process, process->laststatus);
+    process->words -= 2;
     return *process->laststatus;
 }
