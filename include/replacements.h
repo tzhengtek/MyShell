@@ -9,6 +9,8 @@
 
 struct lex_token;
 struct tab_var;
+struct lex_dynarray;
 
-/* typedef int replacement_fn(struct lex_token *tokens, int *laststatus, */
-/*     struct tab_var *tab); */
+int handle_variable_replacements(
+    struct lex_token const *token, int *laststatus,
+    struct tab_var *tab, struct lex_dynarray *result);
