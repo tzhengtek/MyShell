@@ -29,6 +29,7 @@ struct process {
     int pipe[2];
     bool background;
     struct tab_var *tab;
+    int *laststatus;
 };
 
 struct lex_token;

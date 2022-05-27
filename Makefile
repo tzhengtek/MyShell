@@ -11,6 +11,7 @@ SRC_ALL		=	lex/replacements env path my_perror \
 				lex/get_args_from_tokens	\
 				lex/separators				\
 				builtins/set builtins/unset	\
+				builtins/repeat
 
 SRC_NT		=	main exec print_status \
 				builtins/exit builtins/clear	\
