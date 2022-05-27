@@ -26,5 +26,7 @@ enum lex_validity valid_in_curr_word(struct lex_status *status)
         return (c == ' ' || c == '\t' || c == '\n') * LEX_ALWAYS;
     if (status->curr.type == TOKEN_ESCAPED)
         return (status->offset - status->curr.index == 1) * LEX_ALWAYS;
+    if (status->curr.type == TOKEN_SGL_QUOTE)
+        return c == '\'' ? LEX_TERMINATES : LEX_ALWAYS;
     return LEX_MAYBE;
 }
