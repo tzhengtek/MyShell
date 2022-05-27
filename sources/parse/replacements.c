@@ -69,6 +69,8 @@ static void handle_escape(struct lex_token *token)
 {
     char *tmp = token->word;
 
+    if (token->type == TOKEN_SGL_QUOTE)
+        tmp[my_strlen(tmp) - 1] = '\0';
     token->type = TOKEN_WORD;
     token->word = my_strdup(tmp + 1);
     free(tmp);
@@ -77,16 +79,19 @@ static void handle_escape(struct lex_token *token)
 int handle_replacements(struct lex_token *tokens, int *laststatus,
     struct tab_var tab)
 {
-    for (int i = 0; tokens[i].word != NULL &&
-        tokens[i].type != TOKEN_SINOP; i++) {
+    int end = find_inst_end(tokens);
+
+    for (int i = 0; i < end; i++)
         if (tokens[i].type == TOKEN_WORD)
             handle_replacement(&tokens[i].word);
-        if (tokens[i].type == TOKEN_ESCAPED)
+    for (int i = 0; i < end; i++)
+        if (tokens[i].type == TOKEN_ESCAPED
+            || tokens[i].type == TOKEN_SGL_QUOTE)
             handle_escape(&tokens[i]);
+    for (int i = 0; i < end; i++)
         if (tokens[i].type == TOKEN_VAR &&
             handle_variable_replacements(&tokens[i].word,
                 laststatus, tab, &tokens[i].type))
             return 1;
-    }
     return 0;
 }

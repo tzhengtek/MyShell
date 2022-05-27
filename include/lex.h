@@ -30,6 +30,10 @@ enum lex_token_type {
     TOKEN_ESCAPED,
     /// Token is a parenthesis-enclosed expression (contains subtokens)
     TOKEN_PARENTHESES,
+    /// Token is a double quoted-string (contains subtokens)
+    TOKEN_DBL_QUOTE,
+    /// Token is a single quoted-string (no subtokens)
+    TOKEN_SGL_QUOTE,
     /// Token is errored
     TOKEN_ERROR,
 };
@@ -74,6 +78,8 @@ enum lex_validity {
     LEX_MAYBE,
     /// This char must be captured by this token
     LEX_ALWAYS,
+    /// This char must be captured by this token, and terminates it
+    LEX_TERMINATES,
 };
 
 struct lex_action {
@@ -107,6 +113,7 @@ static struct lex_action const LEX_ACTIONS[UCHAR_MAX] = {
     ['|'] = { COMMIT_DIFF_SWITCH, TOKEN_SINOP },
     ['('] = { COMMIT_SWITCH_ENTER, TOKEN_PARENTHESES },
     [')'] = { COMMIT_EXIT, TOKEN_PARENTHESES },
+    ['\''] = { COMMIT_SWITCH, TOKEN_SGL_QUOTE },
 };
 
 struct loc_var;
