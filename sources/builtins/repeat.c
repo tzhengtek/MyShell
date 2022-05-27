@@ -21,7 +21,7 @@ int builtin_repeat(struct process *process)
         return 1;
     }
     count = strtol(process->words[1], &line_error, 10);
-    if (count == 0 && !strcmp(process->words[1], line_error)) {
+    if (*line_error != '\0') {
         dprintf(2, "repeat: Badly formed number.\n");
         return 1;
     }
