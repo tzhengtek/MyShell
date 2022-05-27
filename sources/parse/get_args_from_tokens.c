@@ -5,6 +5,7 @@
 ** tokens to args
 */
 
+#include "parse.h"
 #include "lex.h"
 #include "my.h"
 

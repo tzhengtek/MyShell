@@ -6,7 +6,8 @@
 */
 
 #include <string.h>
-#include "mysh.h"
+
+#include "parse.h"
 #include "lex.h"
 
 void skip_command(struct lex_token *token, int *end, int *laststatus)
