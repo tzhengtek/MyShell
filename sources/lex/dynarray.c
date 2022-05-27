@@ -7,10 +7,11 @@
 
 #include "lex.h"
 #include "my.h"
+#include "parse.h"
 
 #include <stdlib.h>
 
-void dynarray_append(struct lex_dynarray *array, struct lex_token *value)
+void dynarray_append(struct lex_dynarray *array, struct lex_token const *value)
 {
     if (array->capacity == 0)
         dynarray_init(array);

@@ -20,6 +20,7 @@
 struct lex_token;
 struct tab_var;
 struct process;
+struct lex_dynarray;
 
 void move_fd(int from, int to);
 int move_fd_with_copy(int from, int to);
@@ -29,8 +30,8 @@ int redirect_stdout(struct lex_token *tokens, int end);
 int redirect_stdin(struct lex_token *tokens, int end);
 void restore_redirected(int stdout, int stdin);
 
-int handle_replacements(struct lex_token *tokens, int *laststatus,
-    struct tab_var tab);
+int handle_replacements(struct lex_dynarray *result, struct lex_token *tokens,
+    int *laststatus, struct tab_var *tab);
 
 int find_inst_end(struct lex_token *tokens);
 void skip_command(struct lex_token *token, int *end, int *laststatus);

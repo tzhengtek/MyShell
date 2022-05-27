@@ -32,3 +32,15 @@ void free_tokens(struct lex_token **_tokens)
     }
     free(tokens);
 }
+
+void free_token_simple(struct lex_token *tokens)
+{
+    if (tokens == NULL)
+        return;
+    for (int i = 0; tokens[i].word; i++) {
+        if (tokens[i].type != TOKEN_PARENTHESES
+            && tokens[i].type != TOKEN_REDIRECT)
+        free(tokens[i].word);
+    }
+    free(tokens);
+}
