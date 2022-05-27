@@ -57,12 +57,13 @@ static void parse_next(struct process *process, struct lex_token *tokens,
 void exec_tokens(struct process *process, int *laststatus, int stdin_restore)
 {
     int subs = subshell(process->tokens, stdin_restore, process->tab);
+    int end = find_inst_end(process->tokens);
 
     if (subs != -1) {
         *laststatus = subs;
         return;
     }
-    for (int i = 0; process->tokens[i].word; i++) {
+    for (int i = 0; i < end; i++) {
         if (process->tokens[i].type == TOKEN_PARENTHESES) {
             my_puterr("Badly placed ()'s.\n");
             *laststatus = 1;
