@@ -17,12 +17,13 @@ SRC_ALL		=	env path my_perror			\
 				parse/parse					\
 				parse/pipe					\
 				parse/replacements 			\
+				parse/process				\
 				builtins/set builtins/unset	\
 
 SRC_NT		=	main exec print_status 		\
 				builtins/exit builtins/clear\
-				pipe fd lex/debug_token 	\
-				config_file
+				fd lex/debug_token		 	\
+				config_file					\
 
 SRC_TEST	=	test_replacements	\
 				test_my_perror		\

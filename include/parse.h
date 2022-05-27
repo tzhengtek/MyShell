@@ -19,6 +19,7 @@
 
 struct lex_token;
 struct tab_var;
+struct process;
 
 void move_fd(int from, int to);
 int move_fd_with_copy(int from, int to);
@@ -35,6 +36,9 @@ int find_inst_end(struct lex_token *tokens);
 void skip_command(struct lex_token *token, int *end, int *laststatus);
 bool is_token_arr_empty(struct lex_token *tokens, int end);
 struct lex_token *has_single_token(struct lex_token *tokens, int end);
+
+int init_process(struct lex_token *tokens, struct process *out, bool piped,
+    int *laststatus);
 
 char **get_args_from_tokens(struct lex_token *tokens, int end);
 void parse_exec_tokens(struct lex_token *tokens, int *laststatus,
