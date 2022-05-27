@@ -37,7 +37,6 @@ struct process {
     bool background;
     /// The useable local variables
     struct tab_var *tab;
-    int *laststatus;
     /// The token array for this process
     /// Special builtins may use it instead of `words`
     struct lex_token *tokens;

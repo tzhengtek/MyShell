@@ -35,6 +35,7 @@ int builtin_repeat(struct process *process)
     struct lex_token *tokens;
     char *line;
     char *line_error;
+    int return_val = 0;
 
     if (process->words[1] == NULL || process->words[2] == NULL) {
         dprintf(2, "repeat: Too few arguments.\n");
@@ -45,10 +46,9 @@ int builtin_repeat(struct process *process)
         dprintf(2, "repeat: Badly formed number.\n");
         return 1;
     }
-    *process->laststatus = 0;
     process->words += 2;
     for (int i = 0; i < count; i++)
-        exec(process, process->laststatus);
+        exec(process, &return_val);
     process->words -= 2;
-    return *process->laststatus;
+    return return_val;
 }
