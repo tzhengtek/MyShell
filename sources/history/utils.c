@@ -15,6 +15,10 @@ char *my_strcat_malloc(char *dest, char const *src)
     char *str = malloc(sizeof(char) * (size_dest + size_src + 1));
     int i = 0;
 
+    // my_memcpy(str, dest, size_dest);
+    // my_printf("HAHAHHA %s %s\n", str, dest);
+    // str = my_strcat(str, src);
+    // my_memcpy(str, src, size_src);
     for (int j = 0; dest[j] != '\0'; j++) {
         str[i] = dest[j];
         i++;
