@@ -13,7 +13,7 @@
 
 #include <stdlib.h>
 
-static int handle_one(
+int handle_one(
     struct lex_token const *token, int *laststatus, struct tab_var *tab,
     struct lex_dynarray *result)
 {
@@ -26,9 +26,10 @@ static int handle_one(
         return handle_escape(token, result);
     case TOKEN_VAR:
         return handle_variable_replacements(token, laststatus, tab, result);
+    case TOKEN_DBL_QUOTE:
+        return handle_quotes(token, laststatus, tab, result);
     case TOKEN_PARENTHESES:
     case TOKEN_REDIRECT:
-    case TOKEN_DBL_QUOTE:
         dynarray_append(result, token);
     }
     return 0;

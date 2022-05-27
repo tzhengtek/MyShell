@@ -81,16 +81,16 @@ void parse_exec_tokens(struct lex_token *tokens, int *laststatus,
 
     dynarray_init(&replaced);
     if (handle_replacements(&replaced, tokens, laststatus, tab))
-        return free_token_simple(replaced.array);
+        return free_token_simple(&replaced);
     if (init_process(
             replaced.array, &process, stdin_restore >= 0, laststatus)) {
-        free_token_simple(replaced.array);
+        free_token_simple(&replaced);
         return restore_redirected(process.stdout, process.stdin);
     }
     process.tab = tab;
     exec_tokens(&process, laststatus, stdin_restore);
     free_array(process.words);
-    free_token_simple(replaced.array);
+    free_token_simple(&replaced);
     restore_redirected(process.stdout, process.stdin);
     parse_next(&process, tokens, laststatus, tab);
 }

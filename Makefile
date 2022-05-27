@@ -20,6 +20,7 @@ SRC_ALL		=	env path my_perror			\
 				parse/replacements/variables\
 				parse/replacements/escape	\
 				parse/replacements/word		\
+				parse/replacements/quotes	\
 				parse/process				\
 				builtins/set builtins/unset	\
 
