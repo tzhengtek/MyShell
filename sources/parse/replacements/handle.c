@@ -9,6 +9,7 @@
 #include "mysh.h"
 #include "lex.h"
 #include "parse.h"
+#include "replacements.h"
 
 #include <stdlib.h>
 #include <stdio.h>

@@ -114,6 +114,12 @@ static struct lex_action const LEX_ACTIONS[UCHAR_MAX] = {
     ['('] = { COMMIT_SWITCH_ENTER, TOKEN_PARENTHESES },
     [')'] = { COMMIT_EXIT, TOKEN_PARENTHESES },
     ['\''] = { COMMIT_SWITCH, TOKEN_SGL_QUOTE },
+    ['"'] = { COMMIT_SWITCH_ENTER, TOKEN_DBL_QUOTE },
+};
+
+static struct lex_action const LEX_ACTIONS_DBL_QUOTE[UCHAR_MAX] = {
+    ['$'] = { COMMIT_SWITCH, TOKEN_VAR },
+    ['"'] = { COMMIT_EXIT, TOKEN_DBL_QUOTE },
 };
 
 struct loc_var;
