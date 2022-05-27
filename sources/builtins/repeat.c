@@ -7,33 +7,12 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include <errno.h>
 #include "mysh.h"
-#include "lex.h"
 #include "parse.h"
-
-static char *concat_word_array(char **words)
-{
-    char *line;
-    int total_length = 0;
-
-    for (int i = 0; words[i] != NULL; i++)
-        total_length += strlen(words[i]) + 1;
-    line = malloc(sizeof(char[total_length + 1]));
-    line[0] = '\0';
-    for (int i = 0; words[i]; i++) {
-        strcat(line, words[i]);
-        strcat(line, " ");
-    }
-    return line;
-
-}
 
 int builtin_repeat(struct process *process)
 {
     long count = 0;
-    struct lex_token *tokens;
-    char *line;
     char *line_error;
     int return_val = 0;
 
