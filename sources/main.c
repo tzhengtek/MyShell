@@ -10,23 +10,13 @@
 #include "lex.h"
 #include "history.h"
 #include "cleanup.h"
+#include "parse.h"
 #include <signal.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <fcntl.h>
 
 FILE *fd_history;
-
-static void free_tokens(struct lex_token **_tokens)
-{
-    struct lex_token *tokens = *_tokens;
-
-    if (tokens == NULL)
-        return;
-    for (int i = 0; tokens[i].word; i++)
-        free(tokens[i].word);
-    free(tokens);
-}
 
 static void free_local_vars(struct tab_var tab)
 {
@@ -50,6 +40,8 @@ bool mainloop(int *laststatus, struct tab_var *tab, struct stock *stock)
     if (ret) {
         line = history_command(stock, line);
         tokens = lex_line(line);
+        if (!tokens)
+            return ret;
         parse_exec_tokens(tokens, laststatus, -1, tab);
     }
     return ret;

@@ -12,6 +12,7 @@
 #include "history.h"
 
 extern char **environ;
+struct lex_token;
 
 struct loc_var {
     char *name;
@@ -24,15 +25,23 @@ struct tab_var {
 };
 
 struct process {
+    /// The argv for this process, or NULL for special builtins
     char **words;
+    /// The stdin fd before the process was stored, for restoring it
     int stdin;
+    /// The stdout fd before the process was stored, for restoring it
     int stdout;
+    /// The pipe this process is writing into
     int pipe[2];
+    /// True if this process is launched in the background
+    /// Currently only happen for pipes, so it is assumed to be
     bool background;
+    /// The useable local variables
     struct tab_var *tab;
+    /// The token array for this process
+    /// Special builtins may use it instead of `words`
+    struct lex_token *tokens;
 };
-
-struct lex_token;
 
 void print_status(int status);
 void my_perror(char *prefix);

@@ -5,19 +5,27 @@
 ## Make nice stuff
 ##
 
-SRC_ALL		=	lex/replacements env path my_perror \
+SRC_ALL		=	env path my_perror			\
 				builtins/cd builtins/env	\
 				lex/dynarray lex/lex		\
-				lex/get_args_from_tokens	\
+				lex/free					\
+				lex/find_token_type			\
+				lex/valid_in_curr_word		\
+				parse/get_args_from_tokens	\
+				parse/separators			\
+				parse/find_inst_end			\
+				parse/parse					\
+				parse/pipe					\
+				parse/replacements 			\
+				parse/process				\
 				builtins/set builtins/unset	\
 				history/epurstr \
 				history/history history/write_history \
-				lex/separators
 
-SRC_NT		=	main exec print_status \
-				builtins/exit builtins/clear	\
-				lex/parse pipe fd lex/debug_token \
-				config_file
+SRC_NT		=	main exec print_status 		\
+				builtins/exit builtins/clear\
+				fd lex/debug_token		 	\
+				config_file					\
 
 SRC_TEST	=	test_replacements	\
 				test_my_perror		\

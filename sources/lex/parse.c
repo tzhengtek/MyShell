@@ -8,6 +8,7 @@
 #include "lex.h"
 #include "my.h"
 #include "mysh.h"
+#include "parse.h"
 
 #include <stdlib.h>
 #include <unistd.h>
@@ -24,7 +25,8 @@ int find_inst_end(struct lex_token *tokens)
 static bool is_empty(struct lex_token *tokens, int end)
 {
     for (int i = 0; i < end; i++) {
-        if (tokens[i].type == TOKEN_WORD)
+        if (tokens[i].type == TOKEN_WORD
+            || tokens[i].type == TOKEN_PARENTHESES)
             return false;
     }
     return true;
