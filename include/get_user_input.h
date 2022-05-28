@@ -26,6 +26,13 @@ enum get_user_input {
     CASE_SUCCESS
 };
 
+/// Whether to highlight the first word
+enum hfw {
+    HFW_START,
+    HFW_IN,
+    HFW_PAST
+};
+
 int get_user_input(char **line);
 int special_case(char c, char **line, int *len);
 void insert_char(char **line, int *len, char c);

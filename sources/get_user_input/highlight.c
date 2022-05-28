@@ -8,13 +8,10 @@
 #include "get_user_input.h"
 #include "lex.h"
 #include "my.h"
+
 #include <stdio.h>
 
-#define HFW_START 0
-#define HFW_IN 1
-#define HFW_PAST 2
-
-void handle_first_word(enum lex_token_type type, int *first_word)
+void handle_first_word(enum lex_token_type type, enum hfw *first_word)
 {
     switch (type) {
     case TOKEN_WORD:
@@ -30,7 +27,7 @@ void handle_first_word(enum lex_token_type type, int *first_word)
     }
 }
 
-int color_for_type(enum lex_token_type type, int first_word)
+int color_for_type(enum lex_token_type type, enum hfw first_word)
 {
     switch (type) {
     case TOKEN_REDIRECT:
@@ -49,8 +46,9 @@ int color_for_type(enum lex_token_type type, int first_word)
     return 0;
 }
 
-int find_color(struct lex_token *token, int index, int *first_word)
+int find_color(struct lex_token *token, int index, enum hfw *first_word)
 {
+    enum hfw local;
     int child;
 
     for (int i = 0; token[i].word; i++) {
@@ -58,8 +56,8 @@ int find_color(struct lex_token *token, int index, int *first_word)
             token[i].index + my_strlen(token[i].word))
             continue;
         if (token[i].children.size) {
-            child = token[i].type == TOKEN_DBL_QUOTE ? HFW_PAST : HFW_START;
-            child = find_color(token[i].children.array, index, &child);
+            local = token[i].type == TOKEN_DBL_QUOTE ? HFW_PAST : HFW_START;
+            child = find_color(token[i].children.array, index, &local);
             if (child)
                 return child;
         }
@@ -72,7 +70,7 @@ int find_color(struct lex_token *token, int index, int *first_word)
 void refresh_colors(char *line, int len)
 {
     struct lex_token *lexed = lex_line(line, true);
-    int first_word = HFW_START;
+    enum hfw first_word = HFW_START;
 
     for (int i = 0; i < len; i++)
         printf(T_GO_LEFT);
