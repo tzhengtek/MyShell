@@ -16,7 +16,11 @@ SRC_ALL		=	env path my_perror			\
 				parse/find_inst_end			\
 				parse/parse					\
 				parse/pipe					\
-				parse/replacements 			\
+				parse/replacements/handle	\
+				parse/replacements/variables\
+				parse/replacements/escape	\
+				parse/replacements/word		\
+				parse/replacements/quotes	\
 				parse/process				\
 				builtins/set builtins/unset	\
 				builtins/repeat
@@ -40,7 +44,7 @@ OBJ_EXEC	=	$(SRC_EXEC:%=obj/%.o)
 OBJ_TEST	=	$(SRC_TEST:%=obj/tests/%.o) $(SRC_ALL:%=obj/%.g.o)
 
 CFLAGS		=
-CPPFLAGS	=	-iquote include -Wall -Wextra
+CPPFLAGS	=	-iquote include -Wall -Wextra -Wno-switch
 
 LIBMY		=	lib/libmy.a
 
