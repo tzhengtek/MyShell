@@ -35,7 +35,7 @@ bool mainloop(int *laststatus, struct tab_var *tab)
     __attribute__((cleanup(free_tokens))) struct lex_token *tokens = NULL;
 
     if (isatty_advanced(0, false))
-        my_putstr("$> ");
+        my_putstr(PROMPT);
     if (isatty_advanced(0, false)) {
         if (get_user_input(&line))
             return false;

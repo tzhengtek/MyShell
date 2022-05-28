@@ -36,7 +36,6 @@ SRC_NT		=	main exec print_status				\
 				get_user_input/highlight			\
 				get_user_input/move_cursor			\
 				get_user_input/set_shell_settings	\
-				get_user_input/get_cursor_pos_x
 
 SRC_TEST	=	test_replacements	\
 				test_my_perror		\
