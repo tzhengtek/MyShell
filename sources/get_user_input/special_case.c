@@ -5,7 +5,7 @@
 ** special_case
 */
 
-#include <ncurses.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 #include "my.h"
@@ -55,7 +55,7 @@ int special_case(char c, char **line, int *len)
         return delete_char(*line, len);
     if (c == MY_KEY_ESC)
         return move_cursor(*line, len);
-    if (c == EOF)
+    if (c == MY_KEY_EOF)
         return CASE_END;
     if (c == MY_KEY_ENTER)
         return special_case_enter(line);

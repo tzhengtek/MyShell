@@ -18,6 +18,7 @@
 #define MY_KEY_DELETE 127
 #define MY_KEY_ESC 033
 #define MY_KEY_ENTER 13
+#define MY_KEY_EOF -1
 #define T_GO_LEFT "\033[1D"
 #define T_GO_RIGHT "\033[1C"
 

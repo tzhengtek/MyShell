@@ -8,6 +8,8 @@
 #include <unistd.h>
 #include <termios.h>
 
+#include "my.h"
+
 void set_shell_settings(struct termios *oldt,
     struct termios *newt)
 {

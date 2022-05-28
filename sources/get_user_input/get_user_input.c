@@ -5,7 +5,7 @@
 ** move_cursor
 */
 
-#include <ncurses.h>
+#include <stdio.h>
 #include <termios.h>
 #include <unistd.h>
 

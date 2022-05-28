@@ -60,7 +60,7 @@ obj/tests/%.o:	tests/%.c
 	 $(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $<
 
 $(EXEC):	$(LIBMY) $(OBJ_EXEC)
-	gcc -o $(EXEC) $(OBJ_EXEC) -Llib -lmy -lncurses
+	gcc -o $(EXEC) $(OBJ_EXEC) -Llib -lmy
 
 $(TEST):	$(LIBMY) $(OBJ_TEST)
 	gcc -o $(TEST) $(OBJ_TEST) -Llib -lmy -lcriterion --coverage
