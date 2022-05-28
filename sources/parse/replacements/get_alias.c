@@ -27,6 +27,8 @@ static char *get_command(struct lex_token **replace)
     char *command = NULL;
     int id = 0;
 
+    if (*replace == NULL)
+        return NULL;
     if ((*replace)[0].type == TOKEN_WORD) {
         command = strdup((*replace)[0].word);
     } else {
@@ -85,6 +87,7 @@ int get_alias(char **word, struct tab_alias *aliases,
     append_word(aliases->aliases[id].name, &list);
     *done = list;
     free(*word);
-    *word = get_command(replace);
+    if ((*word = get_command(replace)) == NULL)
+        return 1;
     return get_alias(word, aliases, done, replace);
 }
