@@ -50,15 +50,15 @@ char *get_command(char *alias, char *separators)
     return cmd;
 }
 
-char ***append_word(char *word, char **array, char ***ptr)
+void append_word(char *word, char ***done)
 {
-    int len = len_array(array);
+    char **list = *done;
+    int len = len_array(list);
 
-    array = realloc(array, sizeof(char *) * (len + 2));
-    array[len] = strdup(word);
-    array[len + 1] = NULL;
-    *ptr = array;
-    return ptr;
+    list = realloc(list, sizeof(char *) * (len + 2));
+    list[len] = strdup(word);
+    list[len + 1] = NULL;
+    *done = list;
 }
 
 bool is_alias_done(char *word, char **done)
@@ -70,24 +70,57 @@ bool is_alias_done(char *word, char **done)
     return false;
 }
 
+void insert_in_lex(struct lex_token **tokens,
+    struct lex_token **insert, int id)
+{
+    *tokens = realloc(*tokens, sizeof(struct lex_token) *
+                    (len_tokens(*tokens) + len_tokens(*insert) + 1));
+    free((*tokens)[id].word);
+    (*tokens)[id].word = strdup((*insert)[0].word);
+    (*tokens)[id].type = (*insert)[0].type;
+    for (int i = 1; (*insert)[i].word != NULL; i++) {
+        for (int j = len_tokens(*tokens); j > id + i; j--) {
+            (*tokens)[j + 1] = (*tokens)[j];
+        }
+        (*tokens)[id + i].word = strdup((*insert)[i].word);
+        (*tokens)[id + i].type = (*insert)[i].type;
+    }
+    free_tokens(insert);
+}
+
+void insert_alias(char **word, struct alias alias, struct lex_token **replace)
+{
+    struct lex_token *tmp = lex_line(alias.alias);
+    int id = 0;
+
+    if (*replace == NULL) {
+        *replace = tmp;
+        return;
+    } else {
+        for (id = 0; (*replace)[id].word != NULL &&
+                    strcmp((*replace)[id].word, *word) != 0; id++);
+        insert_in_lex(replace, &tmp, id);
+    }
+}
+
 int get_alias(char **word, struct tab_alias *aliases,
-    char ***done, char **replace)
+    char ***done, struct lex_token **replace)
 {
     int id = is_an_alias(*word, aliases);
+    char **list = *done;
 
     if (id == -1)
         return 0;
-    if (is_alias_done(*word, *done) && *done[0] != NULL &&
-        strcmp(*word, *done[len_array(*done) - 1]) != 0)
+    if (is_alias_done(*word, &list) && list[0] != NULL &&
+        strcmp(*word, list[len_array(list) - 1]) != 0)
         return 1;
-    if (*done[0] != NULL && strcmp(*word, *done[len_array(*done) - 1]) == 0)
+    if (list[0] != NULL && strcmp(*word, list[len_array(list) - 1]) == 0)
         return 0;
-    if (*replace != NULL)
-        free(*replace);
-    *replace = strdup(aliases->aliases[id].alias);
-    done = append_word(aliases->aliases[id].name, *done, done);
+    insert_alias(word, aliases->aliases[id], replace);
+    append_word(aliases->aliases[id].name, &list);
+    *done = list;
     free(*word);
-    *word = get_command(*replace, " <>|;\t&\\\n");
+    // *word = get_command
     return get_alias(word, aliases, done, replace);
 }
 
@@ -112,33 +145,11 @@ int len_tokens(struct lex_token *tokens)
     return len;
 }
 
-void insert_in_lex(struct lex_token **tokens, char *replace, int id)
-{
-    // struct lex_token *tmp = lex_line(replace);
-
-    // *tokens = realloc(*tokens, sizeof(struct lex_token) *
-    //                 (len_tokens(*tokens) + len_tokens(tmp) + 1));
-    // free((*tokens)[id].word);
-    // (*tokens)[id].word = strdup(tmp[0].word);
-    // (*tokens)[id].type = tmp[0].type;
-    // for (int i = 1; tmp[i].word != NULL; i++) {
-    //     for (int j = len_tokens(*tokens); j > id + i; j--) {
-    //         (*tokens)[j + 1] = (*tokens)[j];
-    //     }
-    //     (*tokens)[id + i].word = strdup(tmp[i].word);
-    //     (*tokens)[id + i].type = tmp[i].type;
-    // }
-    // free_tokens(&tmp);
-    free((*tokens)[id].word);
-    (*tokens)[id].word = strdup(replace);
-    free(replace);
-}
-
 int replace_alias(struct lex_token *tokens, int *laststatus,
     struct tab_alias *aliases)
 {
     int id = id_first_word(tokens);
-    char *replace = NULL;
+    struct lex_token *replace = NULL;
     char **done = NULL;
     char *word = NULL;
 
@@ -154,7 +165,7 @@ int replace_alias(struct lex_token *tokens, int *laststatus,
         return 1;
     }
     free_array(done);
-    insert_in_lex(&tokens, replace, id);
+    // put in dynarray
     free(word);
     return 0;
 }

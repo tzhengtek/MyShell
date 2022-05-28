@@ -8,7 +8,6 @@
 SRC_ALL		=	env path my_perror			\
 				builtins/cd builtins/env	\
 				lex/dynarray lex/lex		\
-				lex/handle_alias			\
 				builtins/set builtins/unset	\
 				builtins/alias builtins/print_aliases \
 				lex/free					\
@@ -24,6 +23,7 @@ SRC_ALL		=	env path my_perror			\
 				parse/replacements/escape	\
 				parse/replacements/word		\
 				parse/replacements/quotes	\
+				parse/replacements/handle_alias	\
 				parse/process				\
 				builtins/repeat
 
