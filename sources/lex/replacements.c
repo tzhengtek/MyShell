@@ -74,7 +74,7 @@ static void handle_escape(struct lex_token *token)
 }
 
 int handle_replacements(struct lex_token *tokens, int *laststatus,
-    struct tab_var tab)
+    struct tables *tabs)
 {
     for (int i = 0; tokens[i].word != NULL &&
         tokens[i].type != TOKEN_SINOP; i++) {
@@ -84,8 +84,10 @@ int handle_replacements(struct lex_token *tokens, int *laststatus,
             handle_escape(&tokens[i]);
         if (tokens[i].type == TOKEN_VAR &&
             handle_variable_replacements(&tokens[i].word,
-                laststatus, tab, &tokens[i].type))
+                laststatus, tabs->vars, &tokens[i].type))
             return 1;
     }
+    if (replace_alias(tokens, laststatus, &tabs->aliases))
+        return 1;
     return 0;
 }

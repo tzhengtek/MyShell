@@ -10,6 +10,7 @@ SRC_ALL		=	lex/replacements env path my_perror \
 				lex/dynarray lex/lex		\
 				lex/get_args_from_tokens	\
 				lex/separators				\
+				lex/handle_alias			\
 				builtins/set builtins/unset	\
 				builtins/alias builtins/print_aliases \
 

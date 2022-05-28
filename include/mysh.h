@@ -70,3 +70,4 @@ int find_inst_end(struct lex_token *tokens);
 void skip_command(struct lex_token *token, int *end, int *laststatus);
 
 int print_aliases(struct tab_alias *aliases);
+int is_an_alias(char *word, struct tab_alias *aliases);

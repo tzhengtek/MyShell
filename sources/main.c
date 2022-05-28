@@ -15,7 +15,7 @@
 #include <unistd.h>
 #include <stdio.h>
 
-static void free_tokens(struct lex_token **_tokens)
+void free_tokens(struct lex_token **_tokens)
 {
     struct lex_token *tokens = *_tokens;
 

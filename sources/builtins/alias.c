@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-static int is_an_alias(char *word, struct tab_alias *aliases)
+int is_an_alias(char *word, struct tab_alias *aliases)
 {
     if (aliases->aliases == NULL)
         return -1;
