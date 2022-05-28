@@ -32,5 +32,4 @@ void insert_char(char **line, int *len, char c);
 int delete_char(char *line, int *len);
 void set_shell_settings(struct termios *oldt,
     struct termios *newt);
-int get_cursor_pos_x(void);
 int move_cursor(const char *line, int *len);

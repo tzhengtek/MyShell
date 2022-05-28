@@ -13,9 +13,9 @@
 
 static int command_left(int *len)
 {
-    int cursor_pos = get_cursor_pos_x();
+    int cursor_pos = *len + my_strlen(PROMPT) + 1;
 
-    while (cursor_pos != my_strlen(PROMPT) + 1) {
+    while (my_strlen(PROMPT) + 1 < cursor_pos) {
         printf(T_GO_LEFT);
         cursor_pos--;
     }
@@ -25,9 +25,9 @@ static int command_left(int *len)
 
 static int command_right(const char *line, int *len)
 {
-    int cursor_pos = get_cursor_pos_x();
+    int cursor_pos = *len + my_strlen(PROMPT) + 1;
 
-    while (cursor_pos != (my_strlen(PROMPT) + 1 + my_strlen(line))) {
+    while (cursor_pos < (my_strlen(PROMPT) + 1 + my_strlen(line))) {
         printf(T_GO_RIGHT);
         cursor_pos++;
     }
