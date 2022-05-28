@@ -31,15 +31,7 @@ char *my_getvar(const char *name, struct tab_var tab)
     return tab.vars[defined_index].value;
 }
 
-void display_local_variable(struct tab_var tab)
-{
-    if (tab.size == 0)
-        return;
-    for (int i = 0; i < tab.size; i++)
-        printf("%s\t%s\n", tab.vars[i].name, tab.vars[i].value);
-}
-
-static int define_value(char *var, struct tab_var *tab)
+static int define_value(char *var, struct tab_var *tab, bool read)
 {
     int defined_index = 0;
     int eq_index = 0;
@@ -53,31 +45,46 @@ static int define_value(char *var, struct tab_var *tab)
     if (defined_index == -1) {
         tab->vars = realloc(tab->vars, sizeof(struct loc_var[tab->size + 1]));
         tab->vars[tab->size] =
-            ((struct loc_var) { strdup(var), strdup(var + eq_index) });
+            ((struct loc_var) { strdup(var), strdup(var + eq_index), read });
         return 1;
-    } else {
+    } else if (!tab->vars[defined_index].read_only) {
         free(tab->vars[defined_index].value);
         tab->vars[defined_index].value = strdup(var + eq_index);
-        return 0;
-    }
+    } else
+        return dprintf(2, "set: $%s is read-only.\n", var);
+    return 0;
+}
+
+static bool increase_size(char *var, struct tab_var *tab, bool read)
+{
+    int result = define_value(var, tab, read);
+
+    if (result > 1)
+        return true;
+    if (result == 1)
+        tab->size++;
+    return false;
 }
 
 int builtin_set_variable(struct process *process)
 {
     char **args = process->words;
+    int start = 1;
 
     if (!args[1]) {
         display_local_variable(*process->tab);
         return 0;
     }
-    for (int i = 1; args[i] != NULL; i++) {
+    if (!strcmp(args[1], "-r"))
+        start++;
+    for (int i = start; args[i] != NULL; i++) {
         if (!my_char_is_upper(args[i][0]) && !my_char_is_lower(args[i][0])
             && args[i][0] != '_') {
             my_puterr("set: Variable must begin with a letter.\n");
             return 1;
         }
-        if (define_value(args[i], process->tab))
-            process->tab->size++;
+        if (increase_size(args[i], process->tab, start != 1))
+            return 1;
     }
     return 0;
 }

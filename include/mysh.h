@@ -16,6 +16,7 @@ struct lex_token;
 struct loc_var {
     char *name;
     char *value;
+    bool read_only;
 };
 
 struct tab_var {

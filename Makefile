@@ -23,6 +23,7 @@ SRC_ALL		=	env path my_perror			\
 				parse/replacements/quotes	\
 				parse/process				\
 				builtins/set builtins/unset	\
+				builtins/display_var		\
 				builtins/repeat
 
 SRC_NT		=	main exec print_status				\
