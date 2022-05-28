@@ -27,7 +27,7 @@ static void free_local_vars(struct tab_var tab)
     free(tab.vars);
 }
 
-bool mainloop(int *laststatus, struct tab_var *tab, struct stock *stock)
+bool mainloop(int *laststatus, struct tab_var *tab)
 {
     AUTOFREE char *line = NULL;
     size_t linesize = 0;
@@ -38,7 +38,8 @@ bool mainloop(int *laststatus, struct tab_var *tab, struct stock *stock)
         my_putstr("$> ");
     ret = getline(&line, &linesize, stdin) != -1;
     if (ret) {
-        line = history_command(stock, line);
+        if (isatty_advanced(0, false))
+            line = history_command(&tab->stock, line);
         tokens = lex_line(line);
         if (!tokens)
             return ret;
@@ -50,18 +51,17 @@ bool mainloop(int *laststatus, struct tab_var *tab, struct stock *stock)
 int main(void)
 {
     int laststatus = 0;
-    struct tab_var tab = {NULL, 0};
-    struct stock stock;
+    struct tab_var tab = {NULL, 0, 0};
 
     fd_history = fopen(".history", "a+");
-    get_history(&stock);
+    get_history(&tab.stock);
     signal(SIGINT, SIG_IGN);
     signal(SIGQUIT, SIG_IGN);
-    read_config_file(&tab, &laststatus, &stock);
-    while (mainloop(&laststatus, &tab, &stock));
+    read_config_file(&tab, &laststatus);
+    while (mainloop(&laststatus, &tab));
     if (isatty(0))
         my_putstr("exit\n");
-    free_close_history(stock);
+    free_close_history(tab.stock);
     free_local_vars(tab);
     return laststatus;
 }

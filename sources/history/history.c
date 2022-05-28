@@ -25,6 +25,7 @@ void get_history(struct stock *stock)
 
     stock->history = malloc(sizeof(struct history[1]));
     stock->history[0].number = 0;
+    stock->history[0].command = my_strdup("\0");
     stock->index = 1;
     while (getline(&buff, &size, fd_history) != -1) {
         stock->history =
@@ -38,8 +39,8 @@ void get_history(struct stock *stock)
 
 static void add_history(struct stock *stock, char *clean_line)
 {
-    char *history = NULL;
-    history = write_history_parameter(clean_line, stock);
+    char *history = write_history_parameter(clean_line, stock);
+
     stock->history =
         realloc(stock->history, sizeof(struct history[stock->index + 1]));
     stock->history[stock->index].number = stock->number;
@@ -52,22 +53,17 @@ static void add_history(struct stock *stock, char *clean_line)
 char *history_command(struct stock *stock, char *line)
 {
     char *clean_line = epurstr(line);
+    int index = 0;
 
     if (my_strcmp(clean_line, "\0") != 0)
         add_history(stock, clean_line);
-    if (my_strcmp(clean_line, "history") == 0) {
-        free(line);
-        for (int i = 1; i < stock->index; i++)
-            my_printf("%s", stock->history[i].command);
-        line = my_strdup("\n");
-    }
     free(clean_line);
     return line;
 }
 
 void free_close_history(struct stock stock)
 {
-    for (int i = 1; i < stock.index; i++)
+    for (int i = 0; i < stock.index; i++)
         free(stock.history[i].command);
     free(stock.history);
     fclose(fd_history);

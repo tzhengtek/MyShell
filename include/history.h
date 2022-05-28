@@ -35,3 +35,5 @@ char *write_history_parameter(char *line, struct stock *stock);
 void get_history(struct stock *stock);
 char *history_command(struct stock *stock, char *line);
 void free_close_history(struct stock stock);
+
+char *print_history(char *line, struct stock *stock);

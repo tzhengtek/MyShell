@@ -7,6 +7,7 @@
 
 SRC_ALL		=	env path my_perror			\
 				builtins/cd builtins/env	\
+				builtins/history			\
 				lex/dynarray lex/lex		\
 				lex/free					\
 				lex/find_token_type			\
@@ -20,7 +21,9 @@ SRC_ALL		=	env path my_perror			\
 				parse/process				\
 				builtins/set builtins/unset	\
 				history/epurstr \
-				history/history history/write_history \
+				history/history \
+				history/write_history \
+
 
 SRC_NT		=	main exec print_status 		\
 				builtins/exit builtins/clear\
@@ -41,7 +44,7 @@ OBJ_EXEC	=	$(SRC_EXEC:%=obj/%.o)
 OBJ_TEST	=	$(SRC_TEST:%=obj/tests/%.o) $(SRC_ALL:%=obj/%.g.o)
 
 CFLAGS		=
-CPPFLAGS	=	-iquote include -Wall -Wextra -g
+CPPFLAGS	=	-iquote include -Wall -Wextra
 
 LIBMY		=	lib/libmy.a
 

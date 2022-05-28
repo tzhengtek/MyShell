@@ -11,6 +11,8 @@ enum lex_validity valid_in_curr_word(struct lex_status *status)
 {
     char c = status->line[status->offset];
 
+    if (status->curr.type == TOKEN_HISTORY)
+        return (c >= '0' && c <= '9') * LEX_ALWAYS;
     if (status->curr.type == TOKEN_REDIRECT)
         return (status->offset - status->curr.index == 1
                 && c == status->line[status->offset - 1]) * LEX_MAYBE;

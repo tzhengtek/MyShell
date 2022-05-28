@@ -30,6 +30,8 @@ enum lex_token_type {
     TOKEN_ESCAPED,
     /// Token is a parenthesis-enclosed expression (contains subtokens)
     TOKEN_PARENTHESES,
+    /// Current value is a number
+    TOKEN_HISTORY,
     /// Token is errored
     TOKEN_ERROR,
 };
@@ -107,6 +109,7 @@ static struct lex_action const LEX_ACTIONS[UCHAR_MAX] = {
     ['|'] = { COMMIT_DIFF_SWITCH, TOKEN_SINOP },
     ['('] = { COMMIT_SWITCH_ENTER, TOKEN_PARENTHESES },
     [')'] = { COMMIT_EXIT, TOKEN_PARENTHESES },
+    ['!'] = { COMMIT_SWITCH, TOKEN_HISTORY}
 };
 
 struct loc_var;
