@@ -44,7 +44,7 @@ bool mainloop(int *laststatus, struct tab_var *tab)
         ret = getline(&line, &linesize, stdin) != -1;
     }
     if (ret) {
-        tokens = lex_line(line);
+        tokens = lex_line(line, false);
         if (!tokens)
             return ret;
         parse_exec_tokens(tokens, laststatus, -1, tab);

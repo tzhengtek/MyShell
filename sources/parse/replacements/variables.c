@@ -35,7 +35,7 @@ static int handle_builtin_variable(
 // a simplistic lexer, just for spaces and words
 void insert_variable_contents(struct lex_dynarray *dest, char *tmp)
 {
-    struct lex_status status = { tmp, dest, dest, 0, {0}, 0 };
+    struct lex_status status = { tmp, dest, dest, 0, {0}, 0, 0 };
     bool is_space;
 
     status.curr.type = TOKEN_WORD;

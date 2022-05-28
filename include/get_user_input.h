@@ -30,3 +30,4 @@ void set_shell_settings(struct termios *oldt,
     struct termios *newt);
 int get_cursor_pos_x(void);
 int move_cursor(const char *line, int *len);
+void refresh_colors(char *line, int len);
