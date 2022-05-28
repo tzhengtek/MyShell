@@ -20,6 +20,7 @@ builtin_func builtin_exec;
 builtin_func builtin_set_variable;
 builtin_func builtin_unset_variable;
 builtin_func builtin_history;
+builtin_func builtin_repeat;
 
 struct builtin {
     char *name;

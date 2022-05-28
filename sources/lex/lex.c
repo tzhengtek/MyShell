@@ -34,10 +34,29 @@ void handle_char(struct lex_status *status)
 
     if (valid == LEX_INVALID)
         commit_word(status);
-    if (valid != LEX_ALWAYS)
+    if (valid == LEX_TERMINATES) {
+        status->offset++;
+        commit_word(status);
+        status->offset--;
+    } else if (valid != LEX_ALWAYS) {
         find_token_type(status, c);
+    }
     if (status->curr.type == TOKEN_START)
         status->curr.type = TOKEN_WORD;
+}
+
+bool check_errors(struct lex_status *status)
+{
+    if (status->position != status->root) {
+        my_puterr(status->curr.parent->type == TOKEN_PARENTHESES ?
+            "Too many ('s.\n" : "Unmatched '\"'.\n");
+        return true;
+    }
+    if (status->curr.type == TOKEN_SGL_QUOTE) {
+        my_puterr("Unmatched '''.\n");
+        return true;
+    }
+    return false;
 }
 
 struct lex_token *lex_line(char *line)
@@ -49,13 +68,11 @@ struct lex_token *lex_line(char *line)
     for (status.offset = 0; status.line[status.offset] && !status.errored;
          status.offset++)
         handle_char(&status);
+    if (check_errors(&status))
+        status.errored = true;
     commit_word(&status);
     dynarray_append(&result,
         &(struct lex_token) { NULL, 0, status.offset, {0}, NULL });
-    if (status.position != status.root) {
-        my_puterr("Too many ('s.\n");
-        status.errored = true;
-    }
     if (status.errored) {
         free_tokens(&result.array);
         return NULL;

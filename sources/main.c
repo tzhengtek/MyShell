@@ -10,7 +10,9 @@
 #include "lex.h"
 #include "history.h"
 #include "cleanup.h"
+#include "get_user_input.h"
 #include "parse.h"
+#include <termios.h>
 #include <signal.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -35,8 +37,14 @@ bool mainloop(int *laststatus, struct tab_var *tab)
     __attribute__((cleanup(free_tokens))) struct lex_token *tokens = NULL;
 
     if (isatty_advanced(0, false))
-        my_putstr("$> ");
-    ret = getline(&line, &linesize, stdin) != -1;
+        my_putstr(PROMPT);
+    if (isatty_advanced(0, false)) {
+        if (get_user_input(&line))
+            return false;
+        ret = true;
+    } else {
+        ret = getline(&line, &linesize, stdin) != -1;
+    }
     if (ret) {
         if (isatty_advanced(0, false))
             line = history_command(&tab->stock, line);

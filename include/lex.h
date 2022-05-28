@@ -32,6 +32,10 @@ enum lex_token_type {
     TOKEN_PARENTHESES,
     /// Current value is a number
     TOKEN_HISTORY,
+    /// Token is a double quoted-string (contains subtokens)
+    TOKEN_DBL_QUOTE,
+    /// Token is a single quoted-string (no subtokens)
+    TOKEN_SGL_QUOTE,
     /// Token is errored
     TOKEN_ERROR,
 };
@@ -76,6 +80,8 @@ enum lex_validity {
     LEX_MAYBE,
     /// This char must be captured by this token
     LEX_ALWAYS,
+    /// This char must be captured by this token, and terminates it
+    LEX_TERMINATES,
 };
 
 struct lex_action {
@@ -109,14 +115,22 @@ static struct lex_action const LEX_ACTIONS[UCHAR_MAX] = {
     ['|'] = { COMMIT_DIFF_SWITCH, TOKEN_SINOP },
     ['('] = { COMMIT_SWITCH_ENTER, TOKEN_PARENTHESES },
     [')'] = { COMMIT_EXIT, TOKEN_PARENTHESES },
-    ['!'] = { COMMIT_SWITCH, TOKEN_HISTORY}
+    ['!'] = { COMMIT_SWITCH, TOKEN_HISTORY},
+    ['\''] = { COMMIT_SWITCH, TOKEN_SGL_QUOTE },
+    ['"'] = { COMMIT_SWITCH_ENTER, TOKEN_DBL_QUOTE },
+};
+
+static struct lex_action const LEX_ACTIONS_DBL_QUOTE[UCHAR_MAX] = {
+    ['$'] = { COMMIT_SWITCH, TOKEN_VAR },
+    ['"'] = { COMMIT_EXIT, TOKEN_DBL_QUOTE },
 };
 
 struct loc_var;
 struct tab_var;
 
 void dynarray_init(struct lex_dynarray *array);
-void dynarray_append(struct lex_dynarray *array, struct lex_token *value);
+void dynarray_append(
+    struct lex_dynarray *array, struct lex_token const *value);
 
 void debug_print_tokens(struct lex_token *list);
 struct lex_token *lex_line(char *line);
@@ -126,3 +140,4 @@ enum lex_validity valid_in_curr_word(struct lex_status *status);
 void find_token_type(struct lex_status *status, unsigned char c);
 
 void free_tokens(struct lex_token **tokens);
+void free_token_simple(struct lex_dynarray *tokens);
