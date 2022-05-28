@@ -46,11 +46,11 @@ static void commit_exit(struct lex_status *status)
 
 void find_token_type(struct lex_status *status, unsigned char c)
 {
-    struct lex_action action = LEX_ACTIONS[c];
+    struct lex_action action = (status->curr.parent != NULL
+        && status->curr.parent->type == TOKEN_DBL_QUOTE
+        ? LEX_ACTIONS_DBL_QUOTE : LEX_ACTIONS)[c];
 
     switch (action.action) {
-    case ACTION_NONE:
-        return;
     case COMMIT_SWITCH:
         commit_word(status);
         status->curr.type = action.type;
