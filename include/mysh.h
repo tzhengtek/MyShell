@@ -83,3 +83,5 @@ int is_an_alias(char *word, struct tab_alias *aliases);
 bool mainloop(int *laststatus, struct tables *tabs);
 void read_config_file(struct tables *tabs, int *laststatus);
 bool isatty_advanced(int fd, bool init);
+
+int len_array(char **array);

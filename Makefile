@@ -5,7 +5,8 @@
 ## Make nice stuff
 ##
 
-SRC_ALL		=	env path my_perror			\
+SRC_ALL		=	len_array					\
+				env path my_perror			\
 				builtins/cd builtins/env	\
 				lex/dynarray lex/lex		\
 				builtins/set builtins/unset	\
@@ -24,6 +25,7 @@ SRC_ALL		=	env path my_perror			\
 				parse/replacements/word		\
 				parse/replacements/quotes	\
 				parse/replacements/handle_alias	\
+				parse/replacements/get_alias\
 				parse/process				\
 				builtins/repeat
 
