@@ -5,20 +5,33 @@
 ## Make nice stuff
 ##
 
-SRC_ALL		=	lex/replacements env path my_perror \
-				builtins/cd builtins/env	\
-				lex/dynarray lex/lex		\
-				lex/get_args_from_tokens	\
-				lex/separators				\
-				builtins/set builtins/unset	\
+SRC_ALL		=	env path my_perror					\
+				builtins/cd builtins/env			\
+				lex/dynarray lex/lex				\
+				lex/free							\
+				lex/find_token_type					\
+				lex/valid_in_curr_word				\
+				parse/get_args_from_tokens			\
+				parse/separators					\
+				parse/find_inst_end					\
+				parse/parse							\
+				parse/pipe							\
+				parse/replacements					\
+				parse/process						\
+				builtins/set builtins/unset			\
+				builtins/repeat
 
-SRC_NT		=	main exec print_status \
-				builtins/exit builtins/clear	\
-				lex/parse pipe fd lex/debug_token \
-				get_user_input/get_user_input get_user_input/special_case \
-				get_user_input/delete_char get_user_input/insert_char \
-				get_user_input/move_cursor get_user_input/set_shell_settings \
-				get_user_input/get_cursor_pos_x \
+SRC_NT		=	main exec print_status				\
+				builtins/exit builtins/clear		\
+				fd lex/debug_token					\
+				config_file							\
+				get_user_input/get_user_input		\
+				get_user_input/special_case			\
+				get_user_input/delete_char			\
+				get_user_input/insert_char			\
+				get_user_input/move_cursor			\
+				get_user_input/set_shell_settings	\
+				get_user_input/get_cursor_pos_x
 
 SRC_TEST	=	test_replacements	\
 				test_my_perror		\

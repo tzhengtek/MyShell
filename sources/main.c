@@ -10,23 +10,13 @@
 #include "lex.h"
 #include "cleanup.h"
 #include "get_user_input.h"
+#include "parse.h"
 
 #include <termios.h>
 #include <signal.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <stdio.h>
-
-static void free_tokens(struct lex_token **_tokens)
-{
-    struct lex_token *tokens = *_tokens;
-
-    if (tokens == NULL)
-        return;
-    for (int i = 0; tokens[i].word; i++)
-        free(tokens[i].word);
-    free(tokens);
-}
 
 static void free_local_vars(struct tab_var tab)
 {
@@ -44,6 +34,8 @@ bool mainloop(int *laststatus, struct tab_var *tab)
     bool ret;
     __attribute__((cleanup(free_tokens))) struct lex_token *tokens = NULL;
 
+    if (isatty_advanced(0, false))
+        my_putstr("$> ");
     if (isatty(0)) {
         if (get_user_input(&line))
             return false;
@@ -53,6 +45,8 @@ bool mainloop(int *laststatus, struct tab_var *tab)
     }
     if (ret) {
         tokens = lex_line(line);
+        if (!tokens)
+            return ret;
         parse_exec_tokens(tokens, laststatus, -1, tab);
     }
     return ret;
@@ -65,6 +59,7 @@ int main(void)
 
     signal(SIGINT, SIG_IGN);
     signal(SIGQUIT, SIG_IGN);
+    read_config_file(&tab, &laststatus);
     while (mainloop(&laststatus, &tab));
     if (isatty(0))
         my_putstr("exit\n");
