@@ -7,6 +7,7 @@
 
 #include <stdio.h>
 #include <stdbool.h>
+#include <string.h>
 
 #include "my.h"
 #include "get_user_input.h"
@@ -15,9 +16,7 @@ void delete_end(char *line, int *len)
 {
     line[*len - 1] = '\0';
     *len -= 1;
-    printf(T_GO_LEFT);
-    printf(" ");
-    printf(T_GO_LEFT);
+    printf(T_GO_LEFT " " T_GO_LEFT);
 }
 
 void delete_middle(char *line, int *len)
@@ -25,8 +24,8 @@ void delete_middle(char *line, int *len)
     int line_len = my_strlen(line);
     int move_num = line_len - *len;
 
-    for (int i = 0; i < move_num; i++)
-        line[line_len - move_num - 1 + i] = line[line_len - move_num + i];
+    memmove(&line[line_len - move_num - 1],
+        &line[line_len - move_num], sizeof(char[move_num]));
     line[line_len - 1] = '\0';
     *len -= 1;
     printf(T_GO_LEFT);

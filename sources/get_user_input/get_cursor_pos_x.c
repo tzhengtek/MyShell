@@ -7,6 +7,8 @@
 
 #include <unistd.h>
 
+#include "my.h"
+
 int get_cursor_pos_x(void)
 {
     char buf[30] = {0};
@@ -15,8 +17,7 @@ int get_cursor_pos_x(void)
     char ch;
     int x = 0;
 
-    write(1, "\033[6n", 4);
-
+    my_putstr("\033[6n");
     for (i = 0, ch = 0; ch != 'R'; i++ ) {
         read(0, &ch, 1);
         buf[i] = ch;

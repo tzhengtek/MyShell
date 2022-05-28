@@ -36,7 +36,7 @@ int get_user_input(char **line)
             return reset_tc(&oldt);
         if (status == CASE_STOP)
             break;
-        inset_char(line, &len, c);
+        insert_char(line, &len, c);
     }
     tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
     return 0;
