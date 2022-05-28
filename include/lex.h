@@ -124,8 +124,6 @@ static struct lex_action const LEX_ACTIONS_DBL_QUOTE[UCHAR_MAX] = {
 
 struct loc_var;
 struct tab_var;
-struct tab_alias;
-struct tables;
 
 void dynarray_init(struct lex_dynarray *array);
 void dynarray_append(

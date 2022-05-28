@@ -14,7 +14,7 @@
 #include <stdlib.h>
 
 int handle_one(
-    struct lex_token const *token, int *laststatus, struct tab_var *tab,
+    struct lex_token const *token, int *laststatus, struct tables *tabs,
     struct lex_dynarray *result)
 {
     switch (token->type) {
@@ -25,9 +25,9 @@ int handle_one(
     case TOKEN_SGL_QUOTE:
         return handle_escape(token, result);
     case TOKEN_VAR:
-        return handle_variable_replacements(token, laststatus, tab, result);
+        return handle_variable_replacements(token, laststatus, &tabs->vars, result);
     case TOKEN_DBL_QUOTE:
-        return handle_quotes(token, laststatus, tab, result);
+        return handle_quotes(token, laststatus, tabs, result);
     case TOKEN_PARENTHESES:
     case TOKEN_REDIRECT:
         dynarray_append(result, token);
@@ -39,9 +39,20 @@ int handle_replacements(struct lex_dynarray *result, struct lex_token *tokens,
     int *laststatus, struct tables *tabs)
 {
     int end = find_inst_end(tokens);
+    bool first_word = true;
+    int ret = -1;
 
     for (int i = 0; i < end; i++) {
-        if (handle_one(&tokens[i], laststatus, &tabs->vars, result))
+        if (tokens[i].type == TOKEN_WORD && first_word) {
+            ret = handle_alias(tokens[i], laststatus, tabs, result);
+            first_word = false;
+        }
+        if (ret == 0)
+            continue;
+        if (ret == 1)
+            return 1;
+        if (!(tokens[i].type == TOKEN_WORD && first_word) &&
+            handle_one(&tokens[i], laststatus, tabs, result))
             return 1;
     }
     dynarray_append(result, &(struct lex_token) {0});

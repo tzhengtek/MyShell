@@ -19,7 +19,6 @@
 
 struct lex_token;
 struct tab_var;
-struct tab_alias;
 struct tables;
 struct process;
 struct lex_dynarray;
