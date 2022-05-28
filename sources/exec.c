@@ -8,6 +8,7 @@
 #include "builtins_list.h"
 #include "my.h"
 #include "mysh.h"
+#include "parse.h"
 
 #include <signal.h>
 #include <stdio.h>
@@ -59,7 +60,7 @@ int builtin_exec(struct process *process)
     }
     path = get_path(args[1]);
     if (!path) {
-        my_puterr(args[0]);
+        my_puterr(args[1]);
         my_puterr(": Command not found.\n");
         return 1;
     }

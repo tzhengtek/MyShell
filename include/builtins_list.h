@@ -20,4 +20,5 @@ static const struct builtin BUILTINS[] = {
     { "set", builtin_set_variable },
     { "unset", builtin_unset_variable },
     { "alias", builtin_alias },
+    { "repeat", builtin_repeat },
 };
