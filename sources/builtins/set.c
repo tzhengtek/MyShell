@@ -34,13 +34,8 @@ char *my_getvar(const char *name, struct tab_var tab)
 static int define_value(char *var, struct tab_var *tab, bool read)
 {
     int defined_index = 0;
-    int eq_index = 0;
+    int eq_index = find_value_start(var);
 
-    for (; var[eq_index] != '=' && var[eq_index] != '\0'; eq_index++);
-    if (var[eq_index] != '\0') {
-        var[eq_index] = '\0';
-        eq_index++;
-    }
     defined_index = is_defined(var, *tab);
     if (defined_index == -1) {
         tab->vars = realloc(tab->vars, sizeof(struct loc_var[tab->size + 1]));
@@ -50,6 +45,7 @@ static int define_value(char *var, struct tab_var *tab, bool read)
     } else if (!tab->vars[defined_index].read_only) {
         free(tab->vars[defined_index].value);
         tab->vars[defined_index].value = strdup(var + eq_index);
+        tab->vars[defined_index].read_only = read;
     } else
         return dprintf(2, "set: $%s is read-only.\n", var);
     return 0;
@@ -71,12 +67,12 @@ int builtin_set_variable(struct process *process)
     char **args = process->words;
     int start = 1;
 
-    if (!args[1]) {
-        display_local_variable(*process->tab);
+    if (args[1] && !strcmp(args[1], "-r"))
+        start++;
+    if (!args[start]) {
+        display_local_variable(*process->tab, start != 1);
         return 0;
     }
-    if (!strcmp(args[1], "-r"))
-        start++;
     for (int i = start; args[i] != NULL; i++) {
         if (!my_char_is_upper(args[i][0]) && !my_char_is_lower(args[i][0])
             && args[i][0] != '_') {
