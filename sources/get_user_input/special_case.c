@@ -38,11 +38,10 @@ static int command_right(const char *line, int *len)
 static int special_case_enter(char **line)
 {
     printf("\n");
-
     if (*line == NULL) {
         *line = malloc(sizeof(char[1]));
+        (*line)[0] = '\0';
     }
-    (*line)[0] = '\0';
     return CASE_STOP;
 }
 

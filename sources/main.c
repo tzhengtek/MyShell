@@ -62,16 +62,12 @@ int main(void)
 {
     int laststatus = 0;
     struct tab_var tab = {NULL, 0};
-    static struct termios oldt;
-    static struct termios newt;
 
-    set_shell_settings(&oldt, &newt);
     signal(SIGINT, SIG_IGN);
     signal(SIGQUIT, SIG_IGN);
     while (mainloop(&laststatus, &tab));
     if (isatty(0))
         my_putstr("exit\n");
     free_local_vars(tab);
-    tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
     return laststatus;
 }

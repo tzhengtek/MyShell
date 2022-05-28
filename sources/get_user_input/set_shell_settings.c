@@ -16,4 +16,5 @@ void set_shell_settings(struct termios *oldt,
     newt->c_lflag |= ~(ICANON);
     newt->c_lflag |= ~(ECHO);
     tcsetattr(STDIN_FILENO, TCSANOW, newt);
+    my_putstr("$> ");
 }
