@@ -36,7 +36,7 @@ bool mainloop(int *laststatus, struct tab_var *tab)
 
     if (isatty_advanced(0, false))
         my_putstr("$> ");
-    if (isatty(0)) {
+    if (isatty_advanced(0, false)) {
         if (get_user_input(&line))
             return false;
         ret = true;
