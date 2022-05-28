@@ -64,6 +64,5 @@ void find_token_type(struct lex_status *status, unsigned char c)
         return commit_enter(status, action.type);
     case COMMIT_EXIT:
         return commit_exit(status);
-    case ACTION_NONE:;
     }
 }

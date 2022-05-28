@@ -43,7 +43,7 @@ OBJ_EXEC	=	$(SRC_EXEC:%=obj/%.o)
 OBJ_TEST	=	$(SRC_TEST:%=obj/tests/%.o) $(SRC_ALL:%=obj/%.g.o)
 
 CFLAGS		=
-CPPFLAGS	=	-iquote include -Wall -Wextra
+CPPFLAGS	=	-iquote include -Wall -Wextra -Wno-switch
 
 LIBMY		=	lib/libmy.a
 
