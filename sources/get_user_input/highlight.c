@@ -49,7 +49,7 @@ int color_for_type(enum lex_token_type type, enum hfw first_word)
 int find_color(struct lex_token *token, int index, enum hfw *first_word)
 {
     enum hfw local;
-    int child;
+    int child = 0;
 
     for (int i = 0; token[i].word; i++) {
         if (index < token[i].index || index >=
@@ -58,9 +58,9 @@ int find_color(struct lex_token *token, int index, enum hfw *first_word)
         if (token[i].children.size) {
             local = token[i].type == TOKEN_DBL_QUOTE ? HFW_PAST : HFW_START;
             child = find_color(token[i].children.array, index, &local);
-            if (child)
-                return child;
         }
+        if (child)
+            return child;
         handle_first_word(token[i].type, first_word);
         return color_for_type(token[i].type, *first_word);
     }
