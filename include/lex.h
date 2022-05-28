@@ -136,6 +136,8 @@ void debug_print_tokens(struct lex_token *list);
 struct lex_token *lex_line(char *line, bool ignore_errors);
 
 void commit_word(struct lex_status *status);
+void commit_exit(struct lex_status *status);
+
 enum lex_validity valid_in_curr_word(struct lex_status *status);
 void find_token_type(struct lex_status *status, unsigned char c);
 

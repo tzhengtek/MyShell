@@ -22,7 +22,7 @@ static void commit_enter(struct lex_status *status, enum lex_token_type type)
     status->curr.index = status->offset + 1;
 }
 
-static void commit_exit(struct lex_status *status)
+void commit_exit(struct lex_status *status)
 {
     commit_word(status);
     if (status->curr.parent == NULL) {

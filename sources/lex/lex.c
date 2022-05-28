@@ -72,6 +72,8 @@ struct lex_token *lex_line(char *line, bool ignore_errors)
     if (!ignore_errors && check_errors(&status))
         status.errored = true;
     commit_word(&status);
+    while (status.position != status.root)
+        commit_exit(&status);
     dynarray_append(&result,
         &(struct lex_token) { NULL, 0, status.offset, {0}, NULL });
     if (status.errored && !ignore_errors) {
