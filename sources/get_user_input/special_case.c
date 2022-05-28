@@ -27,7 +27,7 @@ static int command_right(const char *line, int *len)
 {
     int cursor_pos = get_cursor_pos_x();
 
-    while (cursor_pos != (4 + my_strlen(line))) {
+    while (cursor_pos != (my_strlen(PROMPT) + my_strlen(line))) {
         printf(T_GO_RIGHT);
         cursor_pos++;
     }
@@ -47,6 +47,8 @@ static int special_case_enter(char **line)
 
 int special_case(char c, char **line, int *len)
 {
+    if (c == '\t')
+        return CASE_CONTINUE;
     if (c == MY_KEY_COMMAND_LEFT)
         return command_left(len);
     if (c == MY_KEY_COMMAND_RIGHT)
