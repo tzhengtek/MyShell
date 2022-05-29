@@ -22,6 +22,7 @@ SRC_ALL		=	env path my_perror			\
 				parse/replacements/escape	\
 				parse/replacements/word		\
 				parse/replacements/quotes	\
+				parse/replacements/backtick	\
 				parse/process				\
 				builtins/set builtins/unset	\
 				builtins/repeat
@@ -37,7 +38,6 @@ SRC_NT		=	main exec print_status				\
 				get_user_input/highlight			\
 				get_user_input/move_cursor			\
 				get_user_input/set_shell_settings	\
-				parse/replacements/backtick			\
 
 SRC_TEST	=	test_replacements	\
 				test_my_perror		\

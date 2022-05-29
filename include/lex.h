@@ -34,8 +34,9 @@ enum lex_token_type {
     TOKEN_DBL_QUOTE,
     /// Token is a single quoted-string (no subtokens)
     TOKEN_SGL_QUOTE,
-    /// Token is errored
+    /// Token is a backtick-enclosed expression (contains subtokens)
     TOKEN_BACKTICK,
+    /// Token is errored
     TOKEN_ERROR,
 };
 

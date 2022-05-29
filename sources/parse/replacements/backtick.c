@@ -21,11 +21,12 @@ static char *get_output(int fd)
     int readed = 0;
     int total_read = 0;
 
-    buf = malloc(sizeof(char[1025]));
+    buf = malloc(sizeof(char[1024]));
     while ((readed = read(fd, buf + total_read, 1024))) {
         total_read += readed;
         buf = realloc(buf, sizeof(char[total_read + 1024]));
     }
+    buf = realloc(buf, sizeof(char[total_read + 1]));
     buf[total_read] = '\0';
     return buf;
 }
@@ -47,5 +48,6 @@ int handle_backtick(struct lex_token const *token,
     close(pipefd[1]);
     close(fd_stdout);
     insert_variable_contents(dest, buf);
+    free(buf);
     return 0;
 }
