@@ -128,6 +128,7 @@ static struct lex_action const LEX_ACTIONS[UCHAR_MAX] = {
 
 static struct lex_action const LEX_ACTIONS_DBL_QUOTE[UCHAR_MAX] = {
     ['$'] = { COMMIT_SWITCH, TOKEN_VAR },
+    ['!'] = { COMMIT_SWITCH, TOKEN_HISTORY},
     ['"'] = { COMMIT_EXIT, TOKEN_DBL_QUOTE },
 };
 
