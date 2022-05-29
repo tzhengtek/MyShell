@@ -51,10 +51,12 @@ static int define_value(char *var, struct tab_var *tab, bool read)
     return 0;
 }
 
-static bool increase_size(char *var, struct tab_var *tab, bool read)
+static bool increase_size(char **args, struct tab_var *tab, bool read, int *i)
 {
+    char *var = get_var_and_value(args, i);
     int result = define_value(var, tab, read);
 
+    free(var);
     if (result > 1)
         return true;
     if (result == 1)
@@ -79,7 +81,7 @@ int builtin_set_variable(struct process *process)
             my_puterr("set: Variable must begin with a letter.\n");
             return 1;
         }
-        if (increase_size(args[i], process->tab, start != 1))
+        if (increase_size(args, process->tab, start != 1, &i))
             return 1;
     }
     return 0;
