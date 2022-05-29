@@ -50,8 +50,6 @@ bool mainloop(int *laststatus, struct tab_var *tab)
     bool ret = check_user_prompt(&line, &linesize);
     __attribute__((cleanup(free_tokens))) struct lex_token *tokens = NULL;
 
-    if (!ret)
-        return false;
     if (ret) {
         if (isatty_advanced(0, false))
             history_command(&tab->stock, line);
