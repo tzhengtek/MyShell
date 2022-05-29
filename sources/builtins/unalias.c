@@ -16,10 +16,10 @@ static void unalias(int id, struct tab_alias *tab)
 
     free(aliases[id].name);
     free(aliases[id].alias);
-    for (int i = id + 1; aliases[i].name != NULL; i++) {
-        aliases[i - 1] = aliases[i];
-        aliases[i].name = NULL;
-        aliases[i].alias = NULL;
+    for (int i = id; aliases[i].name != NULL; i++) {
+        aliases[i] = aliases[i + 1];
+        aliases[i + 1].name = NULL;
+        aliases[i + 1].alias = NULL;
     }
     tab->size--;
 }
