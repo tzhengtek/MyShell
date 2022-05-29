@@ -16,6 +16,7 @@ struct lex_token;
 struct loc_var {
     char *name;
     char *value;
+    bool read_only;
 };
 
 struct tab_var {
@@ -57,8 +58,12 @@ char *get_path(char *pathname);
 
 char *my_getvar(const char *name, struct tab_var tab);
 
-void display_local_variable(struct tab_var tab);
+void display_local_variable(struct tab_var tab, bool only_read_only);
 int is_defined(const char *name, struct tab_var tab);
+int find_value_start(char *var);
+char *get_var_and_value(char **args, int *i);
+bool increase_size(char *var, struct tab_var *tab, bool read, char *builtin);
+bool check_num_error(char *var, int index, int *value);
 
 bool mainloop(int *laststatus, struct tab_var *tab);
 void read_config_file(struct tab_var *tab, int *laststatus);
