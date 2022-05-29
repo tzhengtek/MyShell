@@ -39,38 +39,38 @@ static char *get_alias(char **alias)
     return res;
 }
 
-static void append_alias(struct tab_alias **aliases, char *name, char *alias)
+static void append_alias(struct tab_alias *aliases, char *name, char *alias)
 {
-    int id = is_an_alias(name, *aliases);
+    int id = is_an_alias(name, aliases);
 
     if (id != -1) {
-        free((*aliases)->aliases[id].alias);
-        (*aliases)->aliases[id].alias = strdup(alias);
+        free(aliases->aliases[id].alias);
+        aliases->aliases[id].alias = strdup(alias);
     } else {
-        (*aliases)->aliases = realloc((*aliases)->aliases,
-                            sizeof(struct alias) * ((*aliases)->size + 2));
-        (*aliases)->aliases[(*aliases)->size].name = strdup(name);
-        (*aliases)->aliases[(*aliases)->size].alias = strdup(alias);
-        (*aliases)->aliases[(*aliases)->size + 1].name = NULL;
-        (*aliases)->aliases[(*aliases)->size + 1].alias = NULL;
-        (*aliases)->size = (*aliases)->size + 1;
+        aliases->aliases = realloc(aliases->aliases,
+                            sizeof(struct alias[aliases->size + 2]));
+        aliases->aliases[aliases->size].name = strdup(name);
+        aliases->aliases[aliases->size].alias = strdup(alias);
+        aliases->aliases[aliases->size + 1].name = NULL;
+        aliases->aliases[aliases->size + 1].alias = NULL;
+        aliases->size = aliases->size + 1;
     }
 }
 
-static void sort_aliases(struct tab_alias **aliases)
+static void sort_aliases(struct tab_alias *aliases)
 {
-    int size = (*aliases)->size;
+    int size = aliases->size;
     int j = 0;
     struct alias cur;
 
-    if ((*aliases)->aliases[0].name == NULL)
+    if (aliases->aliases[0].name == NULL)
         return;
     for (int i = 1; i < size; i++) {
-        cur = (*aliases)->aliases[i];
+        cur = aliases->aliases[i];
         for (j = i; j > 0 &&
-                    strcmp((*aliases)->aliases[j - 1].name, cur.name) > 0; j--)
-            (*aliases)->aliases[j] = (*aliases)->aliases[j - 1];
-        (*aliases)->aliases[j] = cur;
+                    strcmp(aliases->aliases[j - 1].name, cur.name) > 0; j--)
+            aliases->aliases[j] = aliases->aliases[j - 1];
+        aliases->aliases[j] = cur;
     }
 }
 
@@ -90,8 +90,8 @@ int builtin_alias(struct process *process)
         return 0;
     }
     alias = get_alias(&args[2]);
-    append_alias(&process->aliases, args[1], alias);
-    sort_aliases(&process->aliases);
+    append_alias(process->aliases, args[1], alias);
+    sort_aliases(process->aliases);
     free(alias);
     return 0;
 }

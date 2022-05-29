@@ -31,7 +31,7 @@ void insert_in_lex(struct lex_token **tokens,
     (*tokens)[id].word = strdup((*insert)[0].word);
     (*tokens)[id].type = (*insert)[0].type;
     for (int i = 1; (*insert)[i].word != NULL; i++) {
-        for (int j = len_tokens(*tokens); j > id + i; j--) {
+        for (int j = len_tokens(*tokens); j >= id + i; j--) {
             (*tokens)[j + 1] = (*tokens)[j];
         }
         (*tokens)[id + i].word = strdup((*insert)[i].word);
