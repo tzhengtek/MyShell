@@ -23,7 +23,7 @@ int is_an_alias(char *word, struct tab_alias *aliases)
     return -1;
 }
 
-static char *get_alias(char **alias)
+static char *cat_args(char **alias)
 {
     int len = 0;
     char *res = NULL;
@@ -53,7 +53,7 @@ static void append_alias(struct tab_alias *aliases, char *name, char *alias)
         aliases->aliases[aliases->size].alias = strdup(alias);
         aliases->aliases[aliases->size + 1].name = NULL;
         aliases->aliases[aliases->size + 1].alias = NULL;
-        aliases->size = aliases->size + 1;
+        aliases->size++;
     }
 }
 
@@ -89,7 +89,7 @@ int builtin_alias(struct process *process)
             printf("%s\t%s\n", aliases[id].name, aliases[id].alias);
         return 0;
     }
-    alias = get_alias(&args[2]);
+    alias = cat_args(&args[2]);
     append_alias(process->aliases, args[1], alias);
     sort_aliases(process->aliases);
     free(alias);
