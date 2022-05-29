@@ -20,7 +20,6 @@ int handle_word(struct lex_token const *token, struct lex_dynarray *dest)
     if (token->type == TOKEN_WORD
         && arg[0] == '~' && (result.word = my_getenv("HOME="))) {
         result.word = my_concat(2, result.word, arg + 1);
-        free(arg);
     } else {
         result.word = my_strdup(result.word);
     }

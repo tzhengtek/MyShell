@@ -48,9 +48,14 @@ void handle_char(struct lex_status *status)
 bool check_errors(struct lex_status *status)
 {
     if (status->position != status->root) {
-        my_puterr(status->curr.parent->type == TOKEN_PARENTHESES ?
-            "Too many ('s.\n" : "Unmatched '\"'.\n");
-        return true;
+        switch (status->curr.parent->type) {
+        case TOKEN_PARENTHESES:
+            return my_puterr("Too many ('s.\n"), true;
+        case TOKEN_DBL_QUOTE:
+            return my_puterr("Unmatched '\"'.\n"), true;
+        case TOKEN_BACKTICK:
+            return my_puterr("Unmatched '`'.\n"), true;
+        }
     }
     if (status->curr.type == TOKEN_SGL_QUOTE) {
         my_puterr("Unmatched '''.\n");

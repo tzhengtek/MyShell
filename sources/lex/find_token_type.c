@@ -46,12 +46,26 @@ void commit_exit(struct lex_status *status)
         status->position = &status->curr.parent->children;
 }
 
+static void find_action_type(struct lex_status *status, unsigned char c,
+    struct lex_action *action)
+{
+    if (status->curr.parent == NULL)
+        return;
+    switch (status->curr.parent->type) {
+    case TOKEN_DBL_QUOTE:
+        *action = LEX_ACTIONS_DBL_QUOTE[c];
+        break;
+    case TOKEN_BACKTICK:
+        *action = LEX_ACTIONS_BACKTICK[c];
+        break;
+    }
+}
+
 void find_token_type(struct lex_status *status, unsigned char c)
 {
-    struct lex_action action = (status->curr.parent != NULL
-        && status->curr.parent->type == TOKEN_DBL_QUOTE
-        ? LEX_ACTIONS_DBL_QUOTE : LEX_ACTIONS)[c];
+    struct lex_action action = LEX_ACTIONS[c];
 
+    find_action_type(status, c, &action);
     switch (action.action) {
     case COMMIT_SWITCH:
         commit_word(status);
