@@ -16,7 +16,7 @@ Test(handle_replacements, none)
 {
     char *line = "./mysh -c ./echo~";
     char *expect[] = { "./mysh", "-c", "./echo~", NULL };
-    struct lex_token *tok = lex_line(line);
+    struct lex_token *tok = lex_line(line, false);
 
     handle_replacements(tok);
     char **args = get_args_from_tokens(tok, 3);
@@ -31,7 +31,7 @@ Test(handle_replacements, tilde)
 {
     char *line = "echo ~";
     char *expect[] = { "echo", "/root", NULL };
-    struct lex_token *tok = lex_line(line);
+    struct lex_token *tok = lex_line(line, false);
 
     setenv("HOME", "/root", 1);
 
@@ -47,7 +47,7 @@ Test(handle_replacements, tilde_complex)
 {
     char *line = "ls ~/projects/minishell";
     char *expect[] = { "ls", "/home/emil/projects/minishell", NULL };
-    struct lex_token *tok = lex_line(line);
+    struct lex_token *tok = lex_line(line, false);
 
     setenv("HOME", "/home/emil", 1);
 
@@ -63,7 +63,7 @@ Test(handle_replacements, homeless)
 {
     char *line = "cd ~/projects/minishell";
     char *expect[] = { "cd", "~/projects/minishell", NULL };
-    struct lex_token *tok = lex_line(line);
+    struct lex_token *tok = lex_line(line, false);
 
     unsetenv("HOME");
 

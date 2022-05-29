@@ -19,6 +19,7 @@
 
 struct lex_token;
 struct tab_var;
+struct tables;
 struct process;
 struct lex_dynarray;
 
@@ -37,7 +38,7 @@ int parse_heredoc(char *eof);
 /// The new array contains copied WORD and SPACE tokens, but also untouched
 /// references to the PARENTHESES and REDIRECT tokens in the original array
 int handle_replacements(struct lex_dynarray *result, struct lex_token *tokens,
-    int *laststatus, struct tab_var *tab);
+    int *laststatus, struct tables *tabs);
 
 int find_inst_end(struct lex_token *tokens);
 void skip_command(struct lex_token *token, int *end, int *laststatus);
@@ -49,4 +50,4 @@ int init_process(struct lex_token *tokens, struct process *out, bool piped,
 
 char **get_args_from_tokens(struct lex_token *tokens, int end);
 void parse_exec_tokens(struct lex_token *tokens, int *laststatus,
-    int stdin_restore, struct tab_var *tab);
+    int stdin_restore, struct tables *tabs);

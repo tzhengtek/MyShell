@@ -29,6 +29,17 @@ static void free_local_vars(struct tab_var tab)
     free(tab.vars);
 }
 
+static void free_aliases(struct tab_alias aliases)
+{
+    if (aliases.aliases == NULL)
+        return;
+    for (int i = 0; aliases.aliases[i].name != NULL; i++) {
+        free(aliases.aliases[i].name);
+        free(aliases.aliases[i].alias);
+    }
+    free(aliases.aliases);
+}
+
 static bool check_user_prompt(char **line, size_t *linesize)
 {
     bool ret;
@@ -43,7 +54,7 @@ static bool check_user_prompt(char **line, size_t *linesize)
     return ret;
 }
 
-bool mainloop(int *laststatus, struct tab_var *tab)
+bool mainloop(int *laststatus, struct tables *tabs)
 {
     AUTOFREE char *line = NULL;
     size_t linesize = 0;
@@ -52,11 +63,11 @@ bool mainloop(int *laststatus, struct tab_var *tab)
 
     if (ret) {
         if (isatty_advanced(0, false))
-            history_command(&tab->stock, line);
+            history_command(&tabs->vars.stock, line);
         tokens = lex_line(line, false);
         if (!tokens)
             return ret;
-        parse_exec_tokens(tokens, laststatus, -1, tab);
+        parse_exec_tokens(tokens, laststatus, -1, tabs);
     }
     return ret;
 }
@@ -64,16 +75,17 @@ bool mainloop(int *laststatus, struct tab_var *tab)
 int main(void)
 {
     int laststatus = 0;
-    struct tab_var tab = {NULL, 0, { 0 }};
+    struct tables tabs = {{NULL, 0, {NULL}}, {NULL, 0}};
 
-    get_history(&tab.stock);
+    get_history(&tabs.vars.stock);
     signal(SIGINT, SIG_IGN);
     signal(SIGQUIT, SIG_IGN);
-    read_config_file(&tab, &laststatus);
-    while (mainloop(&laststatus, &tab));
+    read_config_file(&tabs, &laststatus);
+    while (mainloop(&laststatus, &tabs));
     if (isatty(0))
         my_putstr("exit\n");
-    write_free_close_history(tab.stock);
-    free_local_vars(tab);
+    free_aliases(tabs.aliases);
+    write_free_close_history(tabs.vars.stock);
+    free_local_vars(tabs.vars);
     return laststatus;
 }

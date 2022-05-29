@@ -5,10 +5,14 @@
 ## Make nice stuff
 ##
 
-SRC_ALL		=	env path my_perror			\
+SRC_ALL		=	len_array					\
+				env path my_perror			\
 				builtins/cd builtins/env	\
 				builtins/history			\
 				lex/dynarray lex/lex		\
+				builtins/set builtins/unset	\
+				builtins/alias builtins/print_aliases \
+				builtins/unalias			\
 				lex/free					\
 				lex/find_token_type			\
 				lex/valid_in_curr_word		\
@@ -23,14 +27,15 @@ SRC_ALL		=	env path my_perror			\
 				parse/replacements/escape	\
 				parse/replacements/word		\
 				parse/replacements/quotes	\
+				parse/replacements/handle_alias	\
+				parse/replacements/get_alias\
+				parse/process				\
+				builtins/repeat				\
 				parse/replacements/history	\
 				parse/replacements/backtick	\
-				parse/process				\
-				builtins/set builtins/unset	\
 				history/history \
 				history/write_history \
 				builtins/var_extras			\
-				builtins/repeat				\
 				builtins/at_sign			\
 				builtins/does_nothing		\
 

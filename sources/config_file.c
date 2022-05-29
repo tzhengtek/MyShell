@@ -21,7 +21,7 @@ bool isatty_advanced(int fd, bool init)
     return false;
 }
 
-void read_config_file(struct tab_var *tab, int *laststatus)
+void read_config_file(struct tables *tabs, int *laststatus)
 {
     FILE *file = fopen(".42shrc", "r");
     FILE *true_stdin = stdin;
@@ -30,7 +30,7 @@ void read_config_file(struct tab_var *tab, int *laststatus)
     stdin = file;
     if (file == NULL)
         return;
-    while (mainloop(laststatus, tab));
+    while (mainloop(laststatus, tabs));
     stdin = true_stdin;
     fclose(file);
 }

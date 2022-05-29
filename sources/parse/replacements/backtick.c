@@ -32,7 +32,7 @@ static char *get_output(int fd)
 }
 
 int handle_backtick(struct lex_token const *token,
-    int *laststatus, struct tab_var *tab, struct lex_dynarray *dest)
+    int *laststatus, struct tables *tabs, struct lex_dynarray *dest)
 {
     int pipefd[2];
     int fd_stdout;
@@ -41,7 +41,7 @@ int handle_backtick(struct lex_token const *token,
     if (pipe(pipefd))
         return 1;
     fd_stdout = move_fd_with_copy(pipefd[1], 1);
-    parse_exec_tokens(token->children.array, laststatus, -1, tab);
+    parse_exec_tokens(token->children.array, laststatus, -1, tabs);
     move_fd(fd_stdout, 1);
     buf = get_output(pipefd[0]);
     close(pipefd[0]);

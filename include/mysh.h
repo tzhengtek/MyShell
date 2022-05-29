@@ -26,6 +26,21 @@ struct tab_var {
     struct stock stock;
 };
 
+struct alias {
+    char *name;
+    char *alias;
+};
+
+struct tab_alias {
+    struct alias *aliases;
+    int size;
+};
+
+struct tables {
+    struct tab_var vars;
+    struct tab_alias aliases;
+};
+
 struct process {
     /// The argv for this process, or NULL for special builtins
     char **words;
@@ -40,6 +55,8 @@ struct process {
     bool background;
     /// The useable local variables
     struct tab_var *tab;
+    struct tab_alias *aliases;
+    struct tables *tables;
     /// The token array for this process
     /// Special builtins may use it instead of `words`
     struct lex_token *tokens;
@@ -70,6 +87,11 @@ bool check_num_error(char *var, int index, int *value);
 int find_inst_end(struct lex_token *tokens);
 void skip_command(struct lex_token *token, int *end, int *laststatus);
 
-bool mainloop(int *laststatus, struct tab_var *tab);
-void read_config_file(struct tab_var *tab, int *laststatus);
+int print_aliases(struct tab_alias *aliases);
+int is_an_alias(char *word, struct tab_alias *aliases);
+
+bool mainloop(int *laststatus, struct tables *tabs);
+void read_config_file(struct tables *tabs, int *laststatus);
 bool isatty_advanced(int fd, bool init);
+
+int len_array(char **array);

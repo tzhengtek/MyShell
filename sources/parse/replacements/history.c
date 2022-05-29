@@ -39,7 +39,7 @@ static char *check_exist_command(struct tab_var *tab,
 }
 
 // this function leaks
-static int replacement_history_command(int *laststatus, struct tab_var *tab,
+static int replacement_history_command(int *laststatus, struct tables *tabs,
     struct lex_dynarray *result, char *tmp)
 {
     struct lex_token *tokens = lex_line(tmp, false);
@@ -47,7 +47,7 @@ static int replacement_history_command(int *laststatus, struct tab_var *tab,
     if (tokens == NULL)
         return 1;
     for (int i = 0; tokens[i].word; i++)
-        if (handle_one(&tokens[i], laststatus, tab, result)) {
+        if (handle_one(&tokens[i], laststatus, tabs, result)) {
             free_tokens(&tokens);
             return 1;
         }
@@ -56,12 +56,12 @@ static int replacement_history_command(int *laststatus, struct tab_var *tab,
 
 int handle_history(
     struct lex_token const *token, int *laststatus,
-    struct tab_var *tab, struct lex_dynarray *result)
+    struct tables *tabs, struct lex_dynarray *result)
 {
-    char *tmp = check_exist_command(tab, token);
+    char *tmp = check_exist_command(&tabs->vars, token);
 
     if (tmp) {
-        if (replacement_history_command(laststatus, tab, result, tmp))
+        if (replacement_history_command(laststatus, tabs, result, tmp))
             return 1;
     } else {
         my_puterr(token->word + 1);
