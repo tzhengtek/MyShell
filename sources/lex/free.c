@@ -40,7 +40,7 @@ void free_token_simple(struct lex_dynarray *tokens)
     for (int i = 0; i < tokens->size; i++) {
         if (tokens->array[i].type != TOKEN_PARENTHESES
             && tokens->array[i].type != TOKEN_REDIRECT)
-        free(tokens->array[i].word);
+            free(tokens->array[i].word);
     }
     free(tokens->array);
 }

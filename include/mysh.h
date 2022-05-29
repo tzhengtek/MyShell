@@ -9,6 +9,7 @@
 
 #include <stdbool.h>
 #include <stdio.h>
+#include "history.h"
 
 extern char **environ;
 struct lex_token;
@@ -22,6 +23,7 @@ struct loc_var {
 struct tab_var {
     struct loc_var *vars;
     int size;
+    struct stock stock;
 };
 
 struct process {
@@ -64,6 +66,9 @@ int find_value_start(char *var);
 char *get_var_and_value(char **args, int *i);
 bool increase_size(char *var, struct tab_var *tab, bool read, char *builtin);
 bool check_num_error(char *var, int index, int *value);
+
+int find_inst_end(struct lex_token *tokens);
+void skip_command(struct lex_token *token, int *end, int *laststatus);
 
 bool mainloop(int *laststatus, struct tab_var *tab);
 void read_config_file(struct tab_var *tab, int *laststatus);

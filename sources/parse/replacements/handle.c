@@ -18,6 +18,8 @@ int handle_one(
     struct lex_dynarray *result)
 {
     switch (token->type) {
+    case TOKEN_HISTORY:
+        return handle_history(token, laststatus, tab, result);
     case TOKEN_WORD:
     case TOKEN_SPACE:
         return handle_word(token, result);

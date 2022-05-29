@@ -7,6 +7,7 @@
 
 SRC_ALL		=	env path my_perror			\
 				builtins/cd builtins/env	\
+				builtins/history			\
 				lex/dynarray lex/lex		\
 				lex/free					\
 				lex/find_token_type			\
@@ -22,9 +23,12 @@ SRC_ALL		=	env path my_perror			\
 				parse/replacements/escape	\
 				parse/replacements/word		\
 				parse/replacements/quotes	\
+				parse/replacements/history	\
 				parse/replacements/backtick	\
 				parse/process				\
 				builtins/set builtins/unset	\
+				history/history \
+				history/write_history \
 				builtins/var_extras			\
 				builtins/repeat				\
 				builtins/at_sign			\
