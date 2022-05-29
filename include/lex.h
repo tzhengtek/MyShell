@@ -163,3 +163,5 @@ void find_token_type(struct lex_status *status, unsigned char c);
 
 void free_tokens(struct lex_token **tokens);
 void free_token_simple(struct lex_dynarray *tokens);
+
+void insert_variable_contents(struct lex_dynarray *dest, char *tmp);

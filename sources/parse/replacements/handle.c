@@ -28,6 +28,8 @@ int handle_one(
         return handle_variable_replacements(token, laststatus, tab, result);
     case TOKEN_DBL_QUOTE:
         return handle_quotes(token, laststatus, tab, result);
+    case TOKEN_BACKTICK:
+        return handle_backtick(token, laststatus, tab, result);
     case TOKEN_PARENTHESES:
     case TOKEN_REDIRECT:
         dynarray_append(result, token);
