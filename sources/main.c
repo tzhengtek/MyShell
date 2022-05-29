@@ -55,7 +55,7 @@ bool mainloop(int *laststatus, struct tab_var *tab)
     if (ret) {
         if (isatty_advanced(0, false))
             history_command(&tab->stock, line);
-        tokens = lex_line(line);
+        tokens = lex_line(line, false);
         if (!tokens)
             return ret;
         parse_exec_tokens(tokens, laststatus, -1, tab);

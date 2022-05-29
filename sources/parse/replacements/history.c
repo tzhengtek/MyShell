@@ -43,7 +43,7 @@ static int replacement_history_command(int *laststatus, struct tab_var *tab,
 {
     struct lex_token *tokens = NULL;
 
-    tokens = lex_line(tmp);
+    tokens = lex_line(tmp, false);
     for (int i = 0; tokens[i].word; i++)
         if (handle_one(&tokens[i], laststatus, tab, result))
             return 1;

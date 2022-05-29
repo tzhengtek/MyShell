@@ -16,7 +16,8 @@ SRC_ALL		=	env path my_perror			\
 				parse/separators			\
 				parse/find_inst_end			\
 				parse/parse					\
-				parse/pipe					\
+				parse/redirect				\
+				parse/heredoc				\
 				parse/replacements/handle	\
 				parse/replacements/variables\
 				parse/replacements/escape	\
@@ -38,6 +39,7 @@ SRC_NT		=	main exec print_status				\
 				get_user_input/special_case			\
 				get_user_input/delete_char			\
 				get_user_input/insert_char			\
+				get_user_input/highlight			\
 				get_user_input/move_cursor			\
 				get_user_input/set_shell_settings	\
 

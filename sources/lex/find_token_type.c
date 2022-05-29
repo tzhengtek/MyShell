@@ -22,13 +22,15 @@ static void commit_enter(struct lex_status *status, enum lex_token_type type)
     status->curr.index = status->offset + 1;
 }
 
-static void commit_exit(struct lex_status *status)
+void commit_exit(struct lex_status *status)
 {
     commit_word(status);
     if (status->curr.parent == NULL) {
         status->curr.type = TOKEN_ERROR;
-        status->errored = true;
-        my_puterr("Too many )'s.\n");
+        if (!status->ignore_errors) {
+            status->errored = true;
+            my_puterr("Too many )'s.\n");
+        }
         return;
     }
     dynarray_append(status->position,

@@ -70,7 +70,10 @@ struct lex_status {
     int offset;
     /// The current word (its `word` is not set!)
     struct lex_token curr;
+    /// True if an error occurred
     bool errored;
+    /// True to try to recover from errors
+    bool ignore_errors;
 };
 
 enum lex_validity {
@@ -133,9 +136,11 @@ void dynarray_append(
     struct lex_dynarray *array, struct lex_token const *value);
 
 void debug_print_tokens(struct lex_token *list);
-struct lex_token *lex_line(char *line);
+struct lex_token *lex_line(char *line, bool ignore_errors);
 
 void commit_word(struct lex_status *status);
+void commit_exit(struct lex_status *status);
+
 enum lex_validity valid_in_curr_word(struct lex_status *status);
 void find_token_type(struct lex_status *status, unsigned char c);
 
