@@ -70,6 +70,5 @@ int handle_replacements(struct lex_dynarray *result, struct lex_token *tokens,
             return 1;
     }
     dynarray_append(result, &tokens[end]);
-    result->size--;
-    return 0;
+    return result->size--, 0;
 }
