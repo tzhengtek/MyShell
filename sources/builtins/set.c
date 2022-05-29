@@ -31,11 +31,14 @@ char *my_getvar(const char *name, struct tab_var tab)
     return tab.vars[defined_index].value;
 }
 
-static int define_value(char *var, struct tab_var *tab, bool read)
+static int define_value(char *var, struct tab_var *tab,
+    bool read, char *builtin)
 {
     int defined_index = 0;
     int eq_index = find_value_start(var);
 
+    if (!strcmp(builtin, "@") && check_num_error(var, eq_index, NULL))
+        return 2;
     defined_index = is_defined(var, *tab);
     if (defined_index == -1) {
         tab->vars = realloc(tab->vars, sizeof(struct loc_var[tab->size + 1]));
@@ -47,14 +50,13 @@ static int define_value(char *var, struct tab_var *tab, bool read)
         tab->vars[defined_index].value = strdup(var + eq_index);
         tab->vars[defined_index].read_only = read;
     } else
-        return dprintf(2, "set: $%s is read-only.\n", var);
+        return dprintf(2, "%s: $%s is read-only.\n", builtin, var);
     return 0;
 }
 
-static bool increase_size(char **args, struct tab_var *tab, bool read, int *i)
+bool increase_size(char *var, struct tab_var *tab, bool read, char *builtin)
 {
-    char *var = get_var_and_value(args, i);
-    int result = define_value(var, tab, read);
+    int result = define_value(var, tab, read, builtin);
 
     free(var);
     if (result > 1)
@@ -81,7 +83,8 @@ int builtin_set_variable(struct process *process)
             my_puterr("set: Variable must begin with a letter.\n");
             return 1;
         }
-        if (increase_size(args, process->tab, start != 1, &i))
+        if (increase_size(get_var_and_value(args, &i), process->tab,
+            start != 1, args[0]))
             return 1;
     }
     return 0;
