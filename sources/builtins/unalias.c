@@ -13,6 +13,7 @@
 static void unalias(int id, struct tab_alias *tab)
 {
     struct alias *aliases = tab->aliases;
+
     free(aliases[id].name);
     free(aliases[id].alias);
     for (int i = id + 1; aliases[i].name != NULL; i++) {
