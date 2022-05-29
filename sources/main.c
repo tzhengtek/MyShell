@@ -47,10 +47,10 @@ bool mainloop(int *laststatus, struct tab_var *tab)
 {
     AUTOFREE char *line = NULL;
     size_t linesize = 0;
-    bool ret;
+    bool ret = check_user_prompt(&line, &linesize);
     __attribute__((cleanup(free_tokens))) struct lex_token *tokens = NULL;
 
-    if ((ret = check_user_prompt(&line, &linesize)) == false)
+    if (!ret)
         return false;
     if (ret) {
         if (isatty_advanced(0, false))
@@ -66,7 +66,7 @@ bool mainloop(int *laststatus, struct tab_var *tab)
 int main(void)
 {
     int laststatus = 0;
-    struct tab_var tab = {NULL, 0, 0};
+    struct tab_var tab = {NULL, 0, { 0 }};
 
     fd_history = fopen(".history", "a+");
     get_history(&tab.stock);

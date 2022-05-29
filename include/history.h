@@ -26,9 +26,6 @@ struct stock {
     int start;
 };
 
-char **str_to_array(char *str, char *separator);
-char *epurstr(char *src);
-
 char *write_history_parameter(char *line, struct stock *stock);
 
 void get_history(struct stock *stock);

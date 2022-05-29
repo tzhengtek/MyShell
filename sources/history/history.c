@@ -56,11 +56,8 @@ static void add_history(struct stock *stock, char *clean_line)
 
 void history_command(struct stock *stock, char *line)
 {
-    char *clean_line = epurstr(line);
-
-    if (my_strcmp(clean_line, "\0") != 0)
-        add_history(stock, clean_line);
-    free(clean_line);
+    if (my_strcmp(line, "\0") != 0)
+        add_history(stock, line);
 }
 
 void write_free_close_history(struct stock stock)

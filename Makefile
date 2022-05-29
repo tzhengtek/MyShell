@@ -26,7 +26,6 @@ SRC_ALL		=	env path my_perror			\
 				parse/replacements/history	\
 				parse/process				\
 				builtins/set builtins/unset	\
-				history/epurstr \
 				history/history \
 				history/write_history \
 				builtins/repeat

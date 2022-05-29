@@ -22,8 +22,7 @@ static int delete_history(struct stock *stock)
 {
     int save = stock->number;
 
-    fclose(fd_history);
-    fd_history = fopen(".history", "w+");
+    freopen(NULL, "w+", fd_history);
     for (int i = 0; i < stock->index; i++) {
         free(stock->history[i].command);
         free(stock->history[i].line_history);
@@ -42,16 +41,17 @@ int builtin_history(struct process *process)
 
     if (!args[1])
         return display_history(&process->tab->stock);
-    if (my_strcmp(args[1], "-c\n"))
+    if (my_strcmp(args[1], "-c") == 0)
         return delete_history(&process->tab->stock);
     if (!my_str_isnum(args[1])) {
         my_puterr("history: Badly formed number.\n");
         return 1;
     } else {
-        if ((index = my_getnbr(args[1])) > history_size)
+        index = my_getnbr(args[1]);
+        if (index > history_size)
             index = history_size - 1;
         for (int i = history_size - index; i < history_size; i++)
-            my_printf("%s", process->tab->stock.history[i].command);
+            my_printf("%s", process->tab->stock.history[i].line_history);
     }
     return 0;
 }
