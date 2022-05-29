@@ -21,7 +21,7 @@ static bool get_one_command(char *cmd, struct history *history)
     int shift = 0;
 
     insert_variable_contents(&dest, cmd);
-    if (dest.size && dest.array[0].type == 0)
+    if (dest.size && dest.array[0].type == TOKEN_SPACE)
         shift++;
     if (dest.size - shift < 5)
         return false;

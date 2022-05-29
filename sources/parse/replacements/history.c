@@ -38,16 +38,19 @@ static char *check_exist_command(struct tab_var *tab,
     return tmp;
 }
 
+// this function leaks
 static int replacement_history_command(int *laststatus, struct tab_var *tab,
     struct lex_dynarray *result, char *tmp)
 {
-    struct lex_token *tokens = NULL;
+    struct lex_token *tokens = lex_line(tmp, false);
 
-    tokens = lex_line(tmp, false);
+    if (tokens == NULL)
+        return 1;
     for (int i = 0; tokens[i].word; i++)
-        if (handle_one(&tokens[i], laststatus, tab, result))
+        if (handle_one(&tokens[i], laststatus, tab, result)) {
+            free_tokens(&tokens);
             return 1;
-    free_tokens(&tokens);
+        }
     return 0;
 }
 

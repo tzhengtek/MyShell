@@ -21,8 +21,11 @@ struct history {
 
 struct stock {
     struct history *history;
+    /// the size of the array
     int index;
+    /// the number of the next command
     int number;
+    /// how many commands were already in the history file when started
     int start;
 };
 
