@@ -51,8 +51,7 @@ int handle_replacements(struct lex_dynarray *result, struct lex_token *tokens,
             continue;
         if (ret == 1)
             return 1;
-        if (!(tokens[i].type == TOKEN_WORD && first_word) &&
-            handle_one(&tokens[i], laststatus, tabs, result))
+        if (handle_one(&tokens[i], laststatus, tabs, result))
             return 1;
     }
     dynarray_append(result, &(struct lex_token) {0});
