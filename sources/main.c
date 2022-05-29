@@ -29,6 +29,20 @@ static void free_local_vars(struct tab_var tab)
     free(tab.vars);
 }
 
+static bool check_user_prompt(char **line, size_t *linesize)
+{
+    bool ret;
+
+    if (isatty_advanced(0, false)) {
+        my_putstr(PROMPT);
+        if (get_user_input(line))
+            return false;
+        ret = true;
+    } else
+        ret = getline(line, linesize, stdin) != -1;
+    return ret;
+}
+
 bool mainloop(int *laststatus, struct tab_var *tab)
 {
     AUTOFREE char *line = NULL;
@@ -36,14 +50,8 @@ bool mainloop(int *laststatus, struct tab_var *tab)
     bool ret;
     __attribute__((cleanup(free_tokens))) struct lex_token *tokens = NULL;
 
-    if (isatty_advanced(0, false))
-        my_putstr(PROMPT);
-    if (isatty_advanced(0, false)) {
-        if (get_user_input(&line))
-            return false;
-        ret = true;
-    } else
-        ret = getline(&line, &linesize, stdin) != -1;
+    if ((ret = check_user_prompt(&line, &linesize)) == false)
+        return false;
     if (ret) {
         if (isatty_advanced(0, false))
             history_command(&tab->stock, line);
