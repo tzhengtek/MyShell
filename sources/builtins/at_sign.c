@@ -18,9 +18,10 @@ bool check_num_error(char *var, int index, int *value)
 
     if (*error != '\0') {
         if (number == 0)
-            return my_puterr("@: Expression Syntax.\n"), true;
+            my_puterr("@: Expression Syntax.\n");
         else
-            return my_puterr("@: Badly formed number.\n"), true;
+            my_puterr("@: Badly formed number.\n");
+        return true;
     }
     if (value)
         *value = number;

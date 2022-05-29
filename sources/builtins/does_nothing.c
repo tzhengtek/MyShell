@@ -7,7 +7,7 @@
 
 #include "mysh.h"
 
-int builtin_do_nothing(struct process *process)
+int builtin_do_nothing(__attribute__((unused)) struct process *process)
 {
     return 0;
 }

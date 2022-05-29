@@ -26,7 +26,7 @@ SRC_ALL		=	env path my_perror			\
 				builtins/var_extras			\
 				builtins/repeat				\
 				builtins/at_sign			\
-				builtins/does_nothing_successfully\
+				builtins/does_nothing		\
 
 SRC_NT		=	main exec print_status				\
 				builtins/exit builtins/clear		\
