@@ -14,7 +14,7 @@
 static int display_history(struct stock stock)
 {
     for (int i = 1; i < stock.index; i++)
-        my_printf("%s", stock.history[i].command);
+        my_printf("%s", stock.history[i].line_history);
     return 0;
 }
 
@@ -24,8 +24,10 @@ static int delete_history(struct stock *stock)
 
     fclose(fd_history);
     fd_history = fopen(".history", "w+");
-    for (int i = 0; i < stock->index; i++)
+    for (int i = 0; i < stock->index; i++) {
         free(stock->history[i].command);
+        free(stock->history[i].line_history);
+    }
     free(stock->history);
     get_history(stock);
     stock->number = save;

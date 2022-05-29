@@ -42,12 +42,11 @@ bool mainloop(int *laststatus, struct tab_var *tab)
         if (get_user_input(&line))
             return false;
         ret = true;
-    } else {
+    } else
         ret = getline(&line, &linesize, stdin) != -1;
-    }
     if (ret) {
         if (isatty_advanced(0, false))
-            line = history_command(&tab->stock, line);
+            history_command(&tab->stock, line);
         tokens = lex_line(line);
         if (!tokens)
             return ret;
@@ -69,7 +68,7 @@ int main(void)
     while (mainloop(&laststatus, &tab));
     if (isatty(0))
         my_putstr("exit\n");
-    free_close_history(tab.stock);
+    write_free_close_history(tab.stock);
     free_local_vars(tab);
     return laststatus;
 }

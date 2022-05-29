@@ -21,6 +21,9 @@ int handle_quotes(
     struct lex_token const *token,
     int *laststatus, struct tab_var *tab,
     struct lex_dynarray *dest);
+int handle_history(
+    struct lex_token const *token, int *laststatus,
+    struct tab_var *tab, struct lex_dynarray *result);
 
 int handle_one(
     struct lex_token const *token, int *laststatus, struct tab_var *tab,

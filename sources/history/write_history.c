@@ -30,6 +30,5 @@ char *write_history_parameter(char *clean_cmd, struct stock *stock)
 
     create_time_value(timeStruct->tm_hour, timeStruct->tm_min, time);
     asprintf(&history, "%5d\t%s\t%s\n", stock->number, time, clean_cmd);
-    fwrite(history, 1, sizeof(char) * my_strlen(history), fd_history);
     return history;
 }
