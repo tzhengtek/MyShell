@@ -40,7 +40,7 @@ void check_redirect(struct lex_token token, bool *redirect)
 {
     if (token.type == TOKEN_REDIRECT)
         *redirect = true;
-    if (token.type == TOKEN_WORD && *redirect)
+    if (token.type == TOKEN_SPACE && *redirect)
         *redirect = false;
 }
 
