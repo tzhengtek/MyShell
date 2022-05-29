@@ -35,6 +35,7 @@ enum lex_token_type {
     /// Token is a single quoted-string (no subtokens)
     TOKEN_SGL_QUOTE,
     /// Token is errored
+    TOKEN_BACKTICK,
     TOKEN_ERROR,
 };
 
@@ -118,11 +119,30 @@ static struct lex_action const LEX_ACTIONS[UCHAR_MAX] = {
     [')'] = { COMMIT_EXIT, TOKEN_PARENTHESES },
     ['\''] = { COMMIT_SWITCH, TOKEN_SGL_QUOTE },
     ['"'] = { COMMIT_SWITCH_ENTER, TOKEN_DBL_QUOTE },
+    ['`'] = { COMMIT_SWITCH_ENTER, TOKEN_BACKTICK },
 };
 
 static struct lex_action const LEX_ACTIONS_DBL_QUOTE[UCHAR_MAX] = {
     ['$'] = { COMMIT_SWITCH, TOKEN_VAR },
     ['"'] = { COMMIT_EXIT, TOKEN_DBL_QUOTE },
+};
+
+static struct lex_action const LEX_ACTIONS_BACKTICK[UCHAR_MAX] = {
+    ['<'] = { COMMIT_DIFF_SWITCH, TOKEN_REDIRECT },
+    ['>'] = { COMMIT_DIFF_SWITCH, TOKEN_REDIRECT },
+    ['$'] = { COMMIT_SWITCH, TOKEN_VAR },
+    ['\\'] = { COMMIT_SWITCH, TOKEN_ESCAPED },
+    [' '] = { COMMIT_DIFF_SWITCH, TOKEN_SPACE },
+    ['\t'] = { COMMIT_DIFF_SWITCH, TOKEN_SPACE },
+    ['\n'] = { COMMIT_DIFF_SWITCH, TOKEN_SPACE },
+    [';'] = { COMMIT_SWITCH, TOKEN_SINOP },
+    ['&'] = { COMMIT_DIFF_SWITCH, TOKEN_SINOP },
+    ['|'] = { COMMIT_DIFF_SWITCH, TOKEN_SINOP },
+    ['('] = { COMMIT_SWITCH_ENTER, TOKEN_PARENTHESES },
+    [')'] = { COMMIT_EXIT, TOKEN_PARENTHESES },
+    ['\''] = { COMMIT_SWITCH, TOKEN_SGL_QUOTE },
+    ['"'] = { COMMIT_SWITCH_ENTER, TOKEN_DBL_QUOTE },
+    ['`'] = { COMMIT_EXIT, TOKEN_BACKTICK },
 };
 
 struct loc_var;
