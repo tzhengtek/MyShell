@@ -35,18 +35,28 @@ int handle_one(
     return 0;
 }
 
+void check_redirect(struct lex_token token, bool *redirect)
+{
+    if (token.type == TOKEN_REDIRECT)
+        *redirect = true;
+    if (token.type == TOKEN_WORD && *redirect)
+        *redirect = false;
+}
+
 int handle_replacements(struct lex_dynarray *result, struct lex_token *tokens,
     int *laststatus, struct tables *tabs)
 {
     int end = find_inst_end(tokens);
     bool first_word = true;
+    bool redirect = false;
     int ret = -1;
 
     for (int i = 0; i < end; i++) {
-        if (tokens[i].type == TOKEN_WORD && first_word) {
+        if (tokens[i].type == TOKEN_WORD && first_word && !redirect) {
             ret = handle_alias(tokens[i], laststatus, tabs, result);
             first_word = false;
         }
+        check_redirect(tokens[i], &redirect);
         if (ret == 0)
             continue;
         if (ret == 1)
