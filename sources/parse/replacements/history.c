@@ -26,7 +26,6 @@ static char *check_exist_command(struct tab_var *tab,
 
     for (int i = 1; i < tab->stock.index; i++) {
         if (my_getnbr(token->word + 1) == tab->stock.history[i].number) {
-            my_printf("%s\n", token->word + 1);
             index = tab->stock.index - 1;
             tmp = my_strdup(tab->stock.history[i].command);
             my_printf("%s\n", tab->stock.history[i].command);
