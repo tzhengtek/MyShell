@@ -60,7 +60,6 @@ static void insert_alias(char **word, struct alias alias,
 
     if (*replace == NULL) {
         *replace = tmp;
-        return;
     } else {
         for (id = 0; (*replace)[id].word != NULL &&
                     strcmp((*replace)[id].word, *word) != 0; id++);

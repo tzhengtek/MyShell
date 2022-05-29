@@ -29,7 +29,6 @@ static void free_aliases(struct tab_alias aliases)
 {
     if (aliases.aliases == NULL)
         return;
-
     for (int i = 0; aliases.aliases[i].name != NULL; i++) {
         free(aliases.aliases[i].name);
         free(aliases.aliases[i].alias);
