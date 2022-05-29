@@ -66,7 +66,6 @@ int main(void)
     int laststatus = 0;
     struct tab_var tab = {NULL, 0, { 0 }};
 
-    fd_history = fopen(".history", "a+");
     get_history(&tab.stock);
     signal(SIGINT, SIG_IGN);
     signal(SIGQUIT, SIG_IGN);

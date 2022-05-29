@@ -5,9 +5,12 @@
 ** history
 */
 
+#define _GNU_SOURCE
+#include <stdio.h>
 #include <stdlib.h>
 #include "history.h"
 #include "my.h"
+#include "mysh.h"
 
 static void get_one_command(char *cmd, struct history *history)
 {
@@ -19,11 +22,26 @@ static void get_one_command(char *cmd, struct history *history)
     free_array(array);
 }
 
+static char *get_history_path(void)
+{
+    char *user = my_getenv("HOME=");
+    char history[] = ".42sh_history";
+    char *history_path = NULL;
+
+    if (user == NULL)
+        asprintf(&history_path, "%s", history);
+    else
+        asprintf(&history_path, "%s/%s", user, history);
+    return history_path;
+}
+
 void get_history(struct stock *stock)
 {
     char *buff = NULL;
     size_t size = 0;
+    char *history_path = get_history_path();
 
+    fd_history = fopen(history_path, "a+");
     stock->history = malloc(sizeof(struct history[1]));
     stock->history[0].number = 0;
     stock->history[0].command = malloc(sizeof(char));
@@ -37,6 +55,7 @@ void get_history(struct stock *stock)
     }
     stock->number = stock->history[stock->index - 1].number + 1;
     stock->start = stock->index;
+    free(history_path);
     free(buff);
 }
 
