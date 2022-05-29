@@ -62,11 +62,11 @@ int handle_replacements(struct lex_dynarray *result, struct lex_token *tokens,
             first_word = false;
         }
         check_redirect(tokens[i], &redirect);
-        if (ret == 0)
+        if (ret == 0) {
+            ret = -1;
             continue;
-        if (ret == 1)
-            return 1;
-        if (handle_one(&tokens[i], laststatus, tabs, result))
+        }
+        if (ret == 1 || handle_one(&tokens[i], laststatus, tabs, result))
             return 1;
     }
     dynarray_append(result, &tokens[end]);
