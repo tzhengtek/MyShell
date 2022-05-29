@@ -6,20 +6,30 @@
 */
 
 #define _GNU_SOURCE
-#include <stdio.h>
-#include <stdlib.h>
+#include "lex.h"
 #include "history.h"
 #include "my.h"
 #include "mysh.h"
+#include "replacements.h"
 
-static void get_one_command(char *cmd, struct history *history)
+#include <stdio.h>
+#include <stdlib.h>
+
+static bool get_one_command(char *cmd, struct history *history)
 {
-    char **array = my_str_to_word_array(cmd);
+    struct lex_dynarray dest = {0};
+    int shift = 0;
 
-    history->number = my_getnbr(array[0]);
+    insert_variable_contents(&dest, cmd);
+    if (dest.size && dest.array[0].type == 0)
+        shift++;
+    if (dest.size - shift < 5)
+        return false;
+    history->number = my_getnbr(dest.array[shift].word);
     history->line_history = my_strdup(cmd);
-    history->command = my_strdup(array[3]);
-    free_array(array);
+    history->command = my_strdup(cmd + dest.array[shift + 4].index);
+    free_token_simple(&dest);
+    return true;
 }
 
 static char *get_history_path(void)
@@ -50,8 +60,7 @@ void get_history(struct stock *stock)
     while (getline(&buff, &size, fd_history) != -1) {
         stock->history =
             realloc(stock->history, sizeof(struct history[stock->index + 1]));
-        get_one_command(buff, &stock->history[stock->index]);
-        stock->index++;
+        stock->index += get_one_command(buff, &stock->history[stock->index]);
     }
     stock->number = stock->history[stock->index - 1].number + 1;
     stock->start = stock->index;
@@ -75,8 +84,11 @@ static void add_history(struct stock *stock, char *clean_line)
 
 void history_command(struct stock *stock, char *line)
 {
-    if (my_strcmp(line, "\0") != 0)
-        add_history(stock, line);
+    for (int i = 0; line[i]; i++) {
+        if (line[i] == ' ' || line[i] == '\n' || line[i] == '\t')
+            continue;
+        return add_history(stock, line);
+    }
 }
 
 void write_free_close_history(struct stock stock)

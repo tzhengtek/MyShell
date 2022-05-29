@@ -11,6 +11,8 @@ struct lex_token;
 struct tab_var;
 struct lex_dynarray;
 
+void insert_variable_contents(struct lex_dynarray *dest, char *tmp);
+
 int handle_variable_replacements(
     struct lex_token const *token, int *laststatus,
     struct tab_var *tab, struct lex_dynarray *result);
