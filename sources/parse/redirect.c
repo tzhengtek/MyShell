@@ -9,6 +9,7 @@
 #include "mysh.h"
 #include "my.h"
 #include "parse.h"
+#include "cleanup.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -35,83 +36,66 @@ int find_redirect_of_type(struct lex_token *tokens, int end, char dest)
     return i;
 }
 
+char *find_filename(struct lex_token *tokens, int redirect)
+{
+    int i = redirect + 1;
+    char *tmp;
+    char *ret;
+
+    while (tokens[i].type == TOKEN_SPACE)
+        i++;
+    if (tokens[i].type != TOKEN_WORD)
+        return my_puterr(ERR_NO_REDIRECT), NULL;
+    ret = my_strdup(tokens[i].word);
+    tokens[i].type = TOKEN_WORD_IGN;
+    i++;
+    while (tokens[i].type == TOKEN_WORD) {
+        tmp = ret;
+        ret = my_concat(2, tmp, tokens[i].word);
+        free(tmp);
+        tokens[i].type = TOKEN_WORD_IGN;
+        i++;
+    }
+    return ret;
+}
+
 int redirect_stdout(struct lex_token *tokens, int end)
 {
     int i = find_redirect_of_type(tokens, end, '>');
-    int j = i + 1;
+    AUTOFREE char *name = NULL;
     int redirect;
 
     if (i == FD_NONE)
         return FD_NONE;
     if (i == FD_ERR)
         return my_puterr(ERR_AMB_OUT), FD_ERR;
-    while (tokens[j].type == TOKEN_SPACE)
-        j++;
-    if (tokens[j].type != TOKEN_WORD)
-        return my_puterr(ERR_NO_REDIRECT), FD_ERR;
-    tokens[j].type = TOKEN_WORD_IGN;
-    redirect = open(tokens[j].word,
+    name = find_filename(tokens, i);
+    if (!name)
+        return FD_ERR;
+    redirect = open(name,
         O_CREAT | O_WRONLY | (tokens[i].word[1] ? O_APPEND : O_TRUNC), 0664);
     if (redirect == -1)
-        return my_perror(tokens[j].word), FD_ERR;
+        return my_perror(name), FD_ERR;
     return move_fd_with_copy(redirect, 1);
-}
-
-int heredoc_loop(int output, char *eof, char *line, size_t *allocsiz)
-{
-    char *strip;
-    int linesiz;
-
-    if (isatty_advanced(0, false))
-        my_putstr("? ");
-    linesiz = getline(&line, allocsiz, stdin);
-    if (linesiz == -1)
-        return 1;
-    strip = my_strdup(line);
-    if (linesiz > 0 && strip[linesiz - 1] == '\n')
-        strip[linesiz - 1] = '\0';
-    if (!my_strcmp(strip, eof)) {
-        free(strip);
-        return 1;
-    }
-    free(strip);
-    write(output, line, linesiz);
-    return 0;
-}
-
-int parse_heredoc(char *eof)
-{
-    char *line = NULL;
-    size_t allocsiz = 0;
-    int pipes[2];
-
-    if (pipe(pipes))
-        return FD_ERR;
-    while (!heredoc_loop(pipes[1], eof, line, &allocsiz));
-    free(line);
-    close(pipes[1]);
-    return move_fd_with_copy(pipes[0], 0);
 }
 
 int redirect_stdin(struct lex_token *tokens, int end)
 {
     int i = find_redirect_of_type(tokens, end, '<');
-    int j = i + 1;
+    AUTOFREE char *name = NULL;
     int redirect;
 
     if (i == FD_NONE)
         return FD_NONE;
     if (i == FD_ERR)
         return my_puterr(ERR_AMB_IN), FD_ERR;
-    while (tokens[j].type == TOKEN_SPACE)
-        j++;
-    if (tokens[j].type != TOKEN_WORD)
-        return my_puterr(ERR_NO_REDIRECT), FD_ERR;
-    tokens[j].type = TOKEN_WORD_IGN;
+    name = find_filename(tokens, i);
+    if (!name)
+        return FD_ERR;
     if (tokens[i].word[1])
-        return parse_heredoc(tokens[j].word);
-    redirect = open(tokens[j].word, O_RDONLY);
+        return parse_heredoc(name);
+    redirect = open(name, O_RDONLY);
     if (redirect == -1)
-        return my_perror(tokens[j].word), FD_ERR;
+        return my_perror(name), FD_ERR;
     return move_fd_with_copy(redirect, 0);
 }

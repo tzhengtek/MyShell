@@ -29,6 +29,7 @@ int find_redirect_of_type(struct lex_token *tokens, int end, char dest);
 int redirect_stdout(struct lex_token *tokens, int end);
 int redirect_stdin(struct lex_token *tokens, int end);
 void restore_redirected(int stdout, int stdin);
+int parse_heredoc(char *eof);
 
 /// Handles token replacements
 /// Tokens are not replaced in the original array, a new array is created
