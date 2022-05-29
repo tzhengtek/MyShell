@@ -25,7 +25,8 @@ int handle_one(
     case TOKEN_SGL_QUOTE:
         return handle_escape(token, result);
     case TOKEN_VAR:
-        return handle_variable_replacements(token, laststatus, &tabs->vars, result);
+        return handle_variable_replacements
+            (token, laststatus, &tabs->vars, result);
     case TOKEN_DBL_QUOTE:
         return handle_quotes(token, laststatus, tabs, result);
     case TOKEN_PARENTHESES:
