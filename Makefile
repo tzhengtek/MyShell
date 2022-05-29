@@ -15,7 +15,8 @@ SRC_ALL		=	env path my_perror			\
 				parse/separators			\
 				parse/find_inst_end			\
 				parse/parse					\
-				parse/pipe					\
+				parse/redirect				\
+				parse/heredoc				\
 				parse/replacements/handle	\
 				parse/replacements/variables\
 				parse/replacements/escape	\
