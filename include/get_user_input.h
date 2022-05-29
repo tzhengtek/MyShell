@@ -28,9 +28,11 @@ enum get_user_input {
 
 /// Whether to highlight the first word
 enum hfw {
-    HFW_START,
-    HFW_IN,
-    HFW_PAST
+    H_START = 0,
+    H_IN_FW = 1 << 0,
+    H_PA_FW = 1 << 1,
+    H_NEXT_FILE = 1 << 2,
+    H_IN_FILE = 1 << 3,
 };
 
 int get_user_input(char **line);

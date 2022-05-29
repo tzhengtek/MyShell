@@ -11,19 +11,27 @@
 
 #include <stdio.h>
 
-void handle_first_word(enum lex_token_type type, enum hfw *first_word)
+void handle_first_word(enum lex_token_type type, enum hfw *hfw)
 {
     switch (type) {
-    case TOKEN_WORD:
-        if (*first_word == HFW_START)
-            *first_word = HFW_IN;
+    default:
+        if (*hfw & H_NEXT_FILE)
+            *hfw = (*hfw & ~H_NEXT_FILE) | H_IN_FILE;
+        if ((*hfw & (H_PA_FW | H_NEXT_FILE | H_IN_FILE)) == 0)
+            *hfw |= H_IN_FW;
         break;
     case TOKEN_SPACE:
-        if (*first_word == HFW_IN)
-            *first_word = HFW_PAST;
+        if (*hfw & H_IN_FW)
+            *hfw = (*hfw & ~H_IN_FW) | H_PA_FW;
+        if (*hfw & H_IN_FILE)
+            *hfw &= ~H_IN_FILE;
         break;
     case TOKEN_SINOP:
-        *first_word = HFW_START;
+        *hfw = H_START;
+        break;
+    case TOKEN_REDIRECT:
+        *hfw |= H_NEXT_FILE;
+        break;
     }
 }
 
@@ -40,8 +48,10 @@ int color_for_type(enum lex_token_type type, enum hfw first_word)
     case TOKEN_SGL_QUOTE:
         return 36;
     case TOKEN_WORD:
-        if (first_word == HFW_IN)
+        if (first_word & H_IN_FW)
             return 34;
+        if (first_word & H_IN_FILE)
+            return 35;
     }
     return 0;
 }
@@ -56,7 +66,7 @@ int find_color(struct lex_token *token, int index, enum hfw *first_word)
             token[i].index + my_strlen(token[i].word))
             continue;
         if (token[i].children.size) {
-            local = token[i].type == TOKEN_DBL_QUOTE ? HFW_PAST : HFW_START;
+            local = token[i].type == TOKEN_DBL_QUOTE ? H_PA_FW : H_START;
             child = find_color(token[i].children.array, index, &local);
         }
         if (child)
@@ -70,7 +80,7 @@ int find_color(struct lex_token *token, int index, enum hfw *first_word)
 void refresh_colors(char *line, int len)
 {
     struct lex_token *lexed = lex_line(line, true);
-    enum hfw first_word = HFW_START;
+    enum hfw first_word = H_START;
 
     for (int i = 0; i < len; i++)
         printf(T_GO_LEFT);
