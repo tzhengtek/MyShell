@@ -30,10 +30,16 @@ SRC_ALL		=	len_array					\
 				parse/process				\
 				builtins/repeat
 
-SRC_NT		=	main exec print_status 		\
-				builtins/exit builtins/clear\
-				fd lex/debug_token		 	\
-				config_file					\
+SRC_NT		=	main exec print_status				\
+				builtins/exit builtins/clear		\
+				fd lex/debug_token					\
+				config_file							\
+				get_user_input/get_user_input		\
+				get_user_input/special_case			\
+				get_user_input/delete_char			\
+				get_user_input/insert_char			\
+				get_user_input/move_cursor			\
+				get_user_input/set_shell_settings	\
 
 SRC_TEST	=	test_replacements	\
 				test_my_perror		\
