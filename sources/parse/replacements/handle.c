@@ -18,6 +18,8 @@ int handle_one(
     struct lex_dynarray *result)
 {
     switch (token->type) {
+    case TOKEN_HISTORY:
+        return handle_history(token, laststatus, tabs, result);
     case TOKEN_WORD:
     case TOKEN_SPACE:
         return handle_word(token, result);
@@ -29,6 +31,8 @@ int handle_one(
             (token, laststatus, &tabs->vars, result);
     case TOKEN_DBL_QUOTE:
         return handle_quotes(token, laststatus, tabs, result);
+    case TOKEN_BACKTICK:
+        return handle_backtick(token, laststatus, tabs, result);
     case TOKEN_PARENTHESES:
     case TOKEN_REDIRECT:
         dynarray_append(result, token);
@@ -65,6 +69,7 @@ int handle_replacements(struct lex_dynarray *result, struct lex_token *tokens,
         if (handle_one(&tokens[i], laststatus, tabs, result))
             return 1;
     }
-    dynarray_append(result, &(struct lex_token) {0});
+    dynarray_append(result, &tokens[end]);
+    result->size--;
     return 0;
 }

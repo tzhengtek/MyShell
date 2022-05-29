@@ -10,6 +10,7 @@
 #include <string.h>
 
 #include "my.h"
+#include "get_user_input.h"
 
 void insert_end(char **line, int *len, char c)
 {
@@ -47,4 +48,5 @@ void insert_char(char **line, int *len, char c)
     } else {
         insert_middle(line, len, c);
     }
+    refresh_colors(*line, *len);
 }

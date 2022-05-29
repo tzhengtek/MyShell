@@ -55,7 +55,7 @@ static void append_word(char *word, char ***done)
 static void insert_alias(char **word, struct alias alias,
     struct lex_token **replace)
 {
-    struct lex_token *tmp = lex_line(alias.alias);
+    struct lex_token *tmp = lex_line(alias.alias, false);
     int id = 0;
 
     if (*replace == NULL) {

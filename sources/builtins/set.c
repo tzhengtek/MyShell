@@ -31,53 +31,61 @@ char *my_getvar(const char *name, struct tab_var tab)
     return tab.vars[defined_index].value;
 }
 
-void display_local_variable(struct tab_var tab)
-{
-    if (tab.size == 0)
-        return;
-    for (int i = 0; i < tab.size; i++)
-        printf("%s\t%s\n", tab.vars[i].name, tab.vars[i].value);
-}
-
-static int define_value(char *var, struct tab_var *tab)
+static int define_value(char *var, struct tab_var *tab,
+    bool read, char *builtin)
 {
     int defined_index = 0;
-    int eq_index = 0;
+    int eq_index = find_value_start(var);
 
-    for (; var[eq_index] != '=' && var[eq_index] != '\0'; eq_index++);
-    if (var[eq_index] != '\0') {
-        var[eq_index] = '\0';
-        eq_index++;
-    }
+    if (!strcmp(builtin, "@") && check_num_error(var, eq_index, NULL))
+        return 2;
     defined_index = is_defined(var, *tab);
     if (defined_index == -1) {
         tab->vars = realloc(tab->vars, sizeof(struct loc_var[tab->size + 1]));
         tab->vars[tab->size] =
-            ((struct loc_var) { strdup(var), strdup(var + eq_index) });
+            ((struct loc_var) { strdup(var), strdup(var + eq_index), read });
         return 1;
-    } else {
+    } else if (!tab->vars[defined_index].read_only) {
         free(tab->vars[defined_index].value);
         tab->vars[defined_index].value = strdup(var + eq_index);
-        return 0;
-    }
+        tab->vars[defined_index].read_only = read;
+    } else
+        return dprintf(2, "%s: $%s is read-only.\n", builtin, var);
+    return 0;
+}
+
+bool increase_size(char *var, struct tab_var *tab, bool read, char *builtin)
+{
+    int result = define_value(var, tab, read, builtin);
+
+    free(var);
+    if (result > 1)
+        return true;
+    if (result == 1)
+        tab->size++;
+    return false;
 }
 
 int builtin_set_variable(struct process *process)
 {
     char **args = process->words;
+    int start = 1;
 
-    if (!args[1]) {
-        display_local_variable(*process->tab);
+    if (args[1] && !strcmp(args[1], "-r"))
+        start++;
+    if (!args[start]) {
+        display_local_variable(*process->tab, start != 1);
         return 0;
     }
-    for (int i = 1; args[i] != NULL; i++) {
+    for (int i = start; args[i] != NULL; i++) {
         if (!my_char_is_upper(args[i][0]) && !my_char_is_lower(args[i][0])
             && args[i][0] != '_') {
             my_puterr("set: Variable must begin with a letter.\n");
             return 1;
         }
-        if (define_value(args[i], process->tab))
-            process->tab->size++;
+        if (increase_size(get_var_and_value(args, &i), process->tab,
+            start != 1, args[0]))
+            return 1;
     }
     return 0;
 }

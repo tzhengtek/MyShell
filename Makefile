@@ -8,6 +8,7 @@
 SRC_ALL		=	len_array					\
 				env path my_perror			\
 				builtins/cd builtins/env	\
+				builtins/history			\
 				lex/dynarray lex/lex		\
 				builtins/set builtins/unset	\
 				builtins/alias builtins/print_aliases \
@@ -19,7 +20,8 @@ SRC_ALL		=	len_array					\
 				parse/separators			\
 				parse/find_inst_end			\
 				parse/parse					\
-				parse/pipe					\
+				parse/redirect				\
+				parse/heredoc				\
 				parse/replacements/handle	\
 				parse/replacements/variables\
 				parse/replacements/escape	\
@@ -28,7 +30,14 @@ SRC_ALL		=	len_array					\
 				parse/replacements/handle_alias	\
 				parse/replacements/get_alias\
 				parse/process				\
-				builtins/repeat
+				builtins/repeat				\
+				parse/replacements/history	\
+				parse/replacements/backtick	\
+				history/history \
+				history/write_history \
+				builtins/var_extras			\
+				builtins/at_sign			\
+				builtins/does_nothing		\
 
 SRC_NT		=	main exec print_status				\
 				builtins/exit builtins/clear		\
@@ -38,6 +47,7 @@ SRC_NT		=	main exec print_status				\
 				get_user_input/special_case			\
 				get_user_input/delete_char			\
 				get_user_input/insert_char			\
+				get_user_input/highlight			\
 				get_user_input/move_cursor			\
 				get_user_input/set_shell_settings	\
 

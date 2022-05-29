@@ -48,9 +48,14 @@ void handle_char(struct lex_status *status)
 bool check_errors(struct lex_status *status)
 {
     if (status->position != status->root) {
-        my_puterr(status->curr.parent->type == TOKEN_PARENTHESES ?
-            "Too many ('s.\n" : "Unmatched '\"'.\n");
-        return true;
+        switch (status->curr.parent->type) {
+        case TOKEN_PARENTHESES:
+            return my_puterr("Too many ('s.\n"), true;
+        case TOKEN_DBL_QUOTE:
+            return my_puterr("Unmatched '\"'.\n"), true;
+        case TOKEN_BACKTICK:
+            return my_puterr("Unmatched '`'.\n"), true;
+        }
     }
     if (status->curr.type == TOKEN_SGL_QUOTE) {
         my_puterr("Unmatched '''.\n");
@@ -59,21 +64,24 @@ bool check_errors(struct lex_status *status)
     return false;
 }
 
-struct lex_token *lex_line(char *line)
+struct lex_token *lex_line(char *line, bool ignore_errors)
 {
     struct lex_dynarray result;
-    struct lex_status status = { line, &result, &result, 0, {0}, false };
+    struct lex_status status = {
+        line, &result, &result, 0, {0}, false, ignore_errors };
 
     dynarray_init(&result);
     for (status.offset = 0; status.line[status.offset] && !status.errored;
          status.offset++)
         handle_char(&status);
-    if (check_errors(&status))
+    if (!ignore_errors && check_errors(&status))
         status.errored = true;
     commit_word(&status);
+    while (status.position != status.root)
+        commit_exit(&status);
     dynarray_append(&result,
         &(struct lex_token) { NULL, 0, status.offset, {0}, NULL });
-    if (status.errored) {
+    if (status.errored && !ignore_errors) {
         free_tokens(&result.array);
         return NULL;
     }
