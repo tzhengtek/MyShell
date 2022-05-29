@@ -20,20 +20,20 @@ static char *check_exist_command(struct tab_var *tab,
 {
     char *tmp = NULL;
     time_t clock = time(NULL);
-    struct tm *timeStruct = localtime(&clock);
+    struct tm *timestruct = localtime(&clock);
     char time[6];
     int index = 0;
 
     for (int i = 1; i < tab->stock.index; i++) {
-        if (my_getnbr(token->word + 1) == tab->stock.history[i].number) {
-            index = tab->stock.index - 1;
-            tmp = my_strdup(tab->stock.history[i].command);
-            my_printf("%s\n", tab->stock.history[i].command);
-            free(tab->stock.history[index].line_history);
-            create_time_value(timeStruct->tm_hour, timeStruct->tm_min, time);
-            asprintf(&tab->stock.history[index].line_history,
-                "%5d\t%s\t%s\n", index, time, tab->stock.history[i].command);
-        }
+        if (!(my_getnbr(token->word + 1) == tab->stock.history[i].number))
+            continue;
+        index = tab->stock.index - 1;
+        tmp = my_strdup(tab->stock.history[i].command);
+        my_printf("%s\n", tab->stock.history[i].command);
+        free(tab->stock.history[index].line_history);
+        create_time_value(timestruct->tm_hour, timestruct->tm_min, time);
+        asprintf(&tab->stock.history[index].line_history,
+            "%5d\t%s\t%s\n", index, time, tab->stock.history[i].command);
     }
     return tmp;
 }

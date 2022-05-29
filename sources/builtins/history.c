@@ -11,10 +11,10 @@
 #include "my.h"
 #include "mysh.h"
 
-static int display_history(struct stock stock)
+static int display_history(struct stock *stock)
 {
-    for (int i = 1; i < stock.index; i++)
-        my_printf("%s", stock.history[i].line_history);
+    for (int i = 1; i < stock->index; i++)
+        my_printf("%s", stock->history[i].line_history);
     return 0;
 }
 
@@ -41,7 +41,7 @@ int builtin_history(struct process *process)
     int index = 0;
 
     if (!args[1])
-        return display_history(process->tab->stock);
+        return display_history(&process->tab->stock);
     if (my_strcmp(args[1], "-c\n"))
         return delete_history(&process->tab->stock);
     if (!my_str_isnum(args[1])) {

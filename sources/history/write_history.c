@@ -24,11 +24,11 @@ void create_time_value(int hour, int min, char *time)
 char *write_history_parameter(char *clean_cmd, struct stock *stock)
 {
     time_t clock = time(NULL);
-    struct tm *timeStruct = localtime(&clock);
+    struct tm *timestruct = localtime(&clock);
     char time[6];
     char *history = NULL;
 
-    create_time_value(timeStruct->tm_hour, timeStruct->tm_min, time);
+    create_time_value(timestruct->tm_hour, timestruct->tm_min, time);
     asprintf(&history, "%5d\t%s\t%s\n", stock->number, time, clean_cmd);
     return history;
 }
