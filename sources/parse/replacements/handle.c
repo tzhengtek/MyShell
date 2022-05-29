@@ -46,6 +46,7 @@ int handle_replacements(struct lex_dynarray *result, struct lex_token *tokens,
         if (handle_one(&tokens[i], laststatus, tab, result))
             return 1;
     }
-    dynarray_append(result, &(struct lex_token) {0});
+    dynarray_append(result, &tokens[end]);
+    result->size--;
     return 0;
 }
