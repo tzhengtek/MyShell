@@ -11,6 +11,7 @@ SRC_ALL		=	len_array					\
 				lex/dynarray lex/lex		\
 				builtins/set builtins/unset	\
 				builtins/alias builtins/print_aliases \
+				builtins/unalias			\
 				lex/free					\
 				lex/find_token_type			\
 				lex/valid_in_curr_word		\
