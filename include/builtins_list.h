@@ -21,4 +21,6 @@ static const struct builtin BUILTINS[] = {
     { "unset", builtin_unset_variable },
     { "history", builtin_history },
     { "repeat", builtin_repeat },
+    { ":", builtin_do_nothing },
+    { "@", builtin_at_sign },
 };
