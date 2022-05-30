@@ -51,12 +51,13 @@ void get_history(struct stock *stock)
     size_t size = 0;
     char *history_path = get_history_path();
 
-    fd_history = fopen(history_path, "a+");
     stock->history = malloc(sizeof(struct history[1]));
     stock->history[0].number = 0;
     stock->history[0].command = malloc(sizeof(char));
     stock->history[0].line_history = malloc(sizeof(char));
     stock->index = 1;
+    if ((fd_history = fopen(history_path, "a+")) == NULL)
+        return;
     while (getline(&buff, &size, fd_history) != -1) {
         stock->history =
             realloc(stock->history, sizeof(struct history[stock->index + 1]));
