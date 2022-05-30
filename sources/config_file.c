@@ -27,9 +27,9 @@ void read_config_file(struct tables *tabs, int *laststatus)
     FILE *true_stdin = stdin;
 
     isatty_advanced(0, true);
-    stdin = file;
     if (file == NULL)
         return;
+    stdin = file;
     while (mainloop(laststatus, tabs));
     stdin = true_stdin;
     fclose(file);
